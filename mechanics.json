@@ -1,0 +1,4487 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "group": "CFG",
+      "name": "W",
+      "value": 1536,
+      "source": "CFG · src/config.js:7 · dist/index.html:468",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "H",
+      "value": 864,
+      "source": "CFG · src/config.js:8 · dist/index.html:469",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "DT",
+      "value": 0.008333333333333333,
+      "source": "CFG · src/config.js:9 · dist/index.html:470",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "GRAVITY",
+      "value": 400,
+      "source": "CFG · src/config.js:10 · dist/index.html:471",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MAX_SPEED",
+      "value": 900,
+      "source": "CFG · src/config.js:11 · dist/index.html:472",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MAX_POWER",
+      "value": 1000,
+      "source": "CFG · src/config.js:12 · dist/index.html:473",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "WIND_ACCEL",
+      "value": 7,
+      "source": "CFG · src/config.js:13 · dist/index.html:474",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MAX_WIND",
+      "value": 10,
+      "source": "CFG · src/config.js:14 · dist/index.html:475",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "TANK_RADIUS",
+      "value": 17,
+      "source": "CFG · src/config.js:15 · dist/index.html:476",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "TANK_SCALE",
+      "value": 16,
+      "source": "CFG · src/config.js:16 · dist/index.html:477",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "BARREL_LEN",
+      "value": 23,
+      "source": "CFG · src/config.js:17 · dist/index.html:478",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "TURRET_H",
+      "value": 13,
+      "source": "CFG · src/config.js:18 · dist/index.html:479",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MAX_HEALTH",
+      "value": 100,
+      "source": "CFG · src/config.js:19 · dist/index.html:480",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "FALL_SAFE",
+      "value": 18,
+      "source": "CFG · src/config.js:20 · dist/index.html:481",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "FALL_DMG",
+      "value": 0.6,
+      "source": "CFG · src/config.js:21 · dist/index.html:482",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MOVE_SPEED",
+      "value": 20,
+      "source": "CFG · src/config.js:22 · dist/index.html:483",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MAX_CLIMB",
+      "value": 0.7853981633974483,
+      "source": "CFG · src/config.js:23 · dist/index.html:484",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "ROUND_BASE_INCOME",
+      "value": 1500,
+      "source": "CFG · src/config.js:24 · dist/index.html:485",
+      "unit": ""
+    },
+    {
+      "group": "CFG",
+      "name": "MONEY_PER_POINT",
+      "value": 15,
+      "source": "CFG · src/config.js:25 · dist/index.html:486",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby name",
+      "value": "Baby Missile",
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby price",
+      "value": 400,
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby radius",
+      "value": 22,
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby damage",
+      "value": 35,
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby desc",
+      "value": "Unlimited ammunition",
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "baby infinite",
+      "value": true,
+      "source": "WEAPONS · src/config.js:37 · dist/index.html:498",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile name",
+      "value": "Missile",
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile price",
+      "value": 1875,
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile radius",
+      "value": 34,
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile damage",
+      "value": 55,
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "missile desc",
+      "value": "Conventional explosive shell",
+      "source": "WEAPONS · src/config.js:38 · dist/index.html:499",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke name",
+      "value": "Baby Nuke",
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke price",
+      "value": 10000,
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke bundle",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke radius",
+      "value": 62,
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke damage",
+      "value": 80,
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke desc",
+      "value": "Wide nuclear blast",
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babynuke nuke",
+      "value": true,
+      "source": "WEAPONS · src/config.js:39 · dist/index.html:500",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke name",
+      "value": "Nuke",
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke price",
+      "value": 12000,
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke bundle",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke level",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke radius",
+      "value": 115,
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke damage",
+      "value": 110,
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke desc",
+      "value": "Large nuclear blast",
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "nuke nuke",
+      "value": true,
+      "source": "WEAPONS · src/config.js:40 · dist/index.html:501",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog name",
+      "value": "Leapfrog",
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog price",
+      "value": 10000,
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog level",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog radius",
+      "value": 34,
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog damage",
+      "value": 48,
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog desc",
+      "value": "Three successive, growing blasts",
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "leapfrog bounces",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:41 · dist/index.html:502",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky name",
+      "value": "Funky Bomb",
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky price",
+      "value": 7000,
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky level",
+      "value": 4,
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky radius",
+      "value": 48,
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky damage",
+      "value": 60,
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "funky desc",
+      "value": "Scatters a chain of colorful blasts",
+      "source": "WEAPONS · src/config.js:42 · dist/index.html:503",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv name",
+      "value": "MIRV",
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv price",
+      "value": 10000,
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv bundle",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv radius",
+      "value": 34,
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv damage",
+      "value": 55,
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv desc",
+      "value": "Splits into five shells at apogee",
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "mirv split",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:43 · dist/index.html:504",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead name",
+      "value": "Death’s Head",
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead family",
+      "value": "Missiles",
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead price",
+      "value": 20000,
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead bundle",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead level",
+      "value": 4,
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead radius",
+      "value": 58,
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead damage",
+      "value": 80,
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead desc",
+      "value": "Nine heavy warheads at apogee",
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "deathhead split",
+      "value": 9,
+      "source": "WEAPONS · src/config.js:44 · dist/index.html:505",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm name",
+      "value": "Napalm",
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm family",
+      "value": "Fire",
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm price",
+      "value": 10000,
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm radius",
+      "value": 32,
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm damage",
+      "value": 35,
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "napalm desc",
+      "value": "Burning liquid collects in hollows",
+      "source": "WEAPONS · src/config.js:45 · dist/index.html:506",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm name",
+      "value": "Hot Napalm",
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm family",
+      "value": "Fire",
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm price",
+      "value": 20000,
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm level",
+      "value": 4,
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm radius",
+      "value": 48,
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm damage",
+      "value": 55,
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "hotnapalm desc",
+      "value": "Larger, hotter pools",
+      "source": "WEAPONS · src/config.js:46 · dist/index.html:507",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer name",
+      "value": "Tracer",
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer family",
+      "value": "Tracers",
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer price",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer bundle",
+      "value": 20,
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer radius",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "tracer desc",
+      "value": "Harmless ranging shot",
+      "source": "WEAPONS · src/config.js:47 · dist/index.html:508",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke name",
+      "value": "Smoke Tracer",
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke family",
+      "value": "Tracers",
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke price",
+      "value": 500,
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke level",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke radius",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "smoke desc",
+      "value": "Leaves a persistent colored trajectory",
+      "source": "WEAPONS · src/config.js:48 · dist/index.html:509",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller name",
+      "value": "Baby Roller",
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller family",
+      "value": "Rollers",
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller radius",
+      "value": 22,
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller damage",
+      "value": 35,
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babyroller desc",
+      "value": "Rolls downhill to a hollow or tank",
+      "source": "WEAPONS · src/config.js:49 · dist/index.html:510",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller name",
+      "value": "Roller",
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller family",
+      "value": "Rollers",
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller price",
+      "value": 6000,
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller radius",
+      "value": 34,
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller damage",
+      "value": 55,
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "roller desc",
+      "value": "Rolls downhill with a missile-sized charge",
+      "source": "WEAPONS · src/config.js:50 · dist/index.html:511",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller name",
+      "value": "Heavy Roller",
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller family",
+      "value": "Rollers",
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller price",
+      "value": 6750,
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller level",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller radius",
+      "value": 70,
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller damage",
+      "value": 88,
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyroller desc",
+      "value": "Heavy downhill charge",
+      "source": "WEAPONS · src/config.js:51 · dist/index.html:512",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge name",
+      "value": "Riot Charge",
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge family",
+      "value": "Earth removal",
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge price",
+      "value": 2000,
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge radius",
+      "value": 58,
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge desc",
+      "value": "Clears a wedge from the turret",
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotcharge wedge",
+      "value": true,
+      "source": "WEAPONS · src/config.js:52 · dist/index.html:513",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast name",
+      "value": "Riot Blast",
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast family",
+      "value": "Earth removal",
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast level",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast radius",
+      "value": 94,
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast desc",
+      "value": "Clears a large wedge from the turret",
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotblast wedge",
+      "value": true,
+      "source": "WEAPONS · src/config.js:53 · dist/index.html:514",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb name",
+      "value": "Riot Bomb",
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb family",
+      "value": "Earth removal",
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb level",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb radius",
+      "value": 48,
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "riotbomb desc",
+      "value": "Removes soil at impact",
+      "source": "WEAPONS · src/config.js:54 · dist/index.html:515",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot name",
+      "value": "Heavy Riot Bomb",
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot family",
+      "value": "Earth removal",
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot price",
+      "value": 4750,
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot level",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot radius",
+      "value": 72,
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyriot desc",
+      "value": "Removes a larger disc of soil",
+      "source": "WEAPONS · src/config.js:55 · dist/index.html:516",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger name",
+      "value": "Baby Digger",
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger family",
+      "value": "Burrowers",
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger price",
+      "value": 3000,
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger radius",
+      "value": 6,
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger desc",
+      "value": "Digs one short tunnel",
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babydigger digger",
+      "value": 46,
+      "source": "WEAPONS · src/config.js:56 · dist/index.html:517",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger name",
+      "value": "Digger",
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger family",
+      "value": "Burrowers",
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger price",
+      "value": 2500,
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger radius",
+      "value": 9,
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger desc",
+      "value": "Digs through soil and fizzles on a tank",
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "digger digger",
+      "value": 85,
+      "source": "WEAPONS · src/config.js:57 · dist/index.html:518",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger name",
+      "value": "Heavy Digger",
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger family",
+      "value": "Burrowers",
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger price",
+      "value": 6750,
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger level",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger radius",
+      "value": 13,
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger desc",
+      "value": "Digs a long, wide tunnel",
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavydigger digger",
+      "value": 135,
+      "source": "WEAPONS · src/config.js:58 · dist/index.html:519",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog name",
+      "value": "Baby Sandhog",
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog family",
+      "value": "Burrowers",
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog price",
+      "value": 10000,
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog radius",
+      "value": 29,
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog damage",
+      "value": 42,
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog desc",
+      "value": "One explosive burrowing charge",
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "babysandhog hogs",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:59 · dist/index.html:520",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog name",
+      "value": "Sandhog",
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog family",
+      "value": "Burrowers",
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog price",
+      "value": 16750,
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog radius",
+      "value": 34,
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog damage",
+      "value": 55,
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog desc",
+      "value": "Three explosive burrowing charges",
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "sandhog hogs",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:60 · dist/index.html:521",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog name",
+      "value": "Heavy Sandhog",
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog family",
+      "value": "Burrowers",
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog price",
+      "value": 25000,
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog level",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog radius",
+      "value": 42,
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog damage",
+      "value": 68,
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog desc",
+      "value": "Five explosive burrowing charges",
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "heavyhog hogs",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:61 · dist/index.html:522",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod name",
+      "value": "Dirt Clod",
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod family",
+      "value": "Earth building",
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod radius",
+      "value": 30,
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod desc",
+      "value": "Builds a small mound",
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtclod dirt",
+      "value": true,
+      "source": "WEAPONS · src/config.js:62 · dist/index.html:523",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt name",
+      "value": "Dirt Ball",
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt family",
+      "value": "Earth building",
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt radius",
+      "value": 48,
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt desc",
+      "value": "Builds a mound of soil",
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirt dirt",
+      "value": true,
+      "source": "WEAPONS · src/config.js:63 · dist/index.html:524",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton name",
+      "value": "Ton of Dirt",
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton family",
+      "value": "Earth building",
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton price",
+      "value": 6750,
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton bundle",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton level",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton radius",
+      "value": 105,
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton desc",
+      "value": "Buries a large area",
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "ton dirt",
+      "value": true,
+      "source": "WEAPONS · src/config.js:64 · dist/index.html:525",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt name",
+      "value": "Liquid Dirt",
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt family",
+      "value": "Earth building",
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt radius",
+      "value": 50,
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "liquiddirt desc",
+      "value": "Flows downhill and fills hollows",
+      "source": "WEAPONS · src/config.js:65 · dist/index.html:526",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge name",
+      "value": "Dirt Charge",
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge family",
+      "value": "Earth building",
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge level",
+      "value": 1,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge radius",
+      "value": 85,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge desc",
+      "value": "Builds a wedge from the turret",
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge wedge",
+      "value": true,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "dirtcharge dirt",
+      "value": true,
+      "source": "WEAPONS · src/config.js:66 · dist/index.html:527",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter name",
+      "value": "Earth Disrupter",
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter family",
+      "value": "Earth removal",
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter bundle",
+      "value": 10,
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter level",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter radius",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter damage",
+      "value": 0,
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "disrupter desc",
+      "value": "Collapses all suspended soil",
+      "source": "WEAPONS · src/config.js:67 · dist/index.html:528",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma name",
+      "value": "Plasma Blast",
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma family",
+      "value": "Energy",
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma price",
+      "value": 9000,
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma level",
+      "value": 3,
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma radius",
+      "value": 24,
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma damage",
+      "value": 38,
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "plasma desc",
+      "value": "Expends batteries for a radial discharge",
+      "source": "WEAPONS · src/config.js:68 · dist/index.html:529",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser name",
+      "value": "Laser",
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser family",
+      "value": "Energy",
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser price",
+      "value": 5000,
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser bundle",
+      "value": 5,
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser level",
+      "value": 2,
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser radius",
+      "value": 8,
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser damage",
+      "value": 35,
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "WEAPONS",
+      "name": "laser desc",
+      "value": "Cuts a straight beam through terrain",
+      "source": "WEAPONS · src/config.js:69 · dist/index.html:530",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat name",
+      "value": "Heat Guidance",
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat family",
+      "value": "Guidance",
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat price",
+      "value": 10000,
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat bundle",
+      "value": 6,
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat level",
+      "value": 2,
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat desc",
+      "value": "Homes when a tank is nearby",
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heat strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:77 · dist/index.html:538",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic name",
+      "value": "Ballistic Guidance",
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic family",
+      "value": "Guidance",
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic price",
+      "value": 10000,
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic bundle",
+      "value": 2,
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic level",
+      "value": 2,
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic desc",
+      "value": "Sets power for the chosen angle and target",
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "ballistic strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:78 · dist/index.html:539",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal name",
+      "value": "Horizontal Guidance",
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal family",
+      "value": "Guidance",
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal price",
+      "value": 15000,
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal bundle",
+      "value": 5,
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal level",
+      "value": 1,
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal desc",
+      "value": "Turns horizontally at target height",
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "horizontal strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:79 · dist/index.html:540",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical name",
+      "value": "Vertical Guidance",
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical family",
+      "value": "Guidance",
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical price",
+      "value": 20000,
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical bundle",
+      "value": 5,
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical level",
+      "value": 1,
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical desc",
+      "value": "Turns vertically over the target",
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "vertical strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:80 · dist/index.html:541",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy name",
+      "value": "Lazy Boy",
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy family",
+      "value": "Guidance",
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy price",
+      "value": 20000,
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy bundle",
+      "value": 2,
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy level",
+      "value": 3,
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy desc",
+      "value": "Flies directly toward the selected target",
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "lazy strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:81 · dist/index.html:542",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute name",
+      "value": "Parachute",
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute family",
+      "value": "Supplies",
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute price",
+      "value": 10000,
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute bundle",
+      "value": 8,
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute level",
+      "value": 2,
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute desc",
+      "value": "Protects a falling tank",
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "parachute strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:82 · dist/index.html:543",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery name",
+      "value": "Battery",
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery family",
+      "value": "Supplies",
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery price",
+      "value": 5000,
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery bundle",
+      "value": 10,
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery level",
+      "value": 2,
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery desc",
+      "value": "Restores 10 health or powers an energy weapon",
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "battery strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:83 · dist/index.html:544",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag name",
+      "value": "Mag Deflector",
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag family",
+      "value": "Shields",
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag price",
+      "value": 10000,
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag bundle",
+      "value": 2,
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag level",
+      "value": 2,
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag desc",
+      "value": "Pushes approaching shells upward",
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "mag strength",
+      "value": 45,
+      "source": "ITEMS · src/config.js:84 · dist/index.html:545",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield name",
+      "value": "Shield",
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield family",
+      "value": "Shields",
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield price",
+      "value": 20000,
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield bundle",
+      "value": 3,
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield level",
+      "value": 3,
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield desc",
+      "value": "Intercepts incoming shells",
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "shield strength",
+      "value": 80,
+      "source": "ITEMS · src/config.js:85 · dist/index.html:546",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force name",
+      "value": "Force Shield",
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force family",
+      "value": "Shields",
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force price",
+      "value": 25000,
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force bundle",
+      "value": 3,
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force level",
+      "value": 3,
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force desc",
+      "value": "Reflects incoming shells",
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "force strength",
+      "value": 110,
+      "source": "ITEMS · src/config.js:86 · dist/index.html:547",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy name",
+      "value": "Heavy Shield",
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy family",
+      "value": "Shields",
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy price",
+      "value": 30000,
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy bundle",
+      "value": 2,
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy level",
+      "value": 4,
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy desc",
+      "value": "Heavy protection against direct hits",
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "heavy strength",
+      "value": 155,
+      "source": "ITEMS · src/config.js:87 · dist/index.html:548",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag name",
+      "value": "Super Mag",
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag family",
+      "value": "Shields",
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag price",
+      "value": 40000,
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag bundle",
+      "value": 2,
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag level",
+      "value": 4,
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag desc",
+      "value": "Magnetic reflection and laser immunity",
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "supermag strength",
+      "value": 185,
+      "source": "ITEMS · src/config.js:88 · dist/index.html:549",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense name",
+      "value": "Auto Defense",
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense family",
+      "value": "Supplies",
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense price",
+      "value": 1500,
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense bundle",
+      "value": 1,
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense level",
+      "value": 3,
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense desc",
+      "value": "Configure defenses during the shop",
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "autodefense strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:89 · dist/index.html:550",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel name",
+      "value": "Fuel Tank",
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel family",
+      "value": "Supplies",
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel price",
+      "value": 10000,
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel bundle",
+      "value": 10,
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel level",
+      "value": 3,
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel desc",
+      "value": "Each tank contains ten units of movement fuel",
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "fuel strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:90 · dist/index.html:551",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger name",
+      "value": "Contact Trigger",
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger family",
+      "value": "Supplies",
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger price",
+      "value": 1000,
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger bundle",
+      "value": 25,
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger level",
+      "value": 3,
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger desc",
+      "value": "Detonates a shell on contact",
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "ITEMS",
+      "name": "trigger strength",
+      "value": 0,
+      "source": "ITEMS · src/config.js:91 · dist/index.html:552",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "rounds label",
+      "value": "Rounds",
+      "source": "RULES · src/config.js:95 · dist/index.html:556",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "rounds min",
+      "value": 1,
+      "source": "RULES · src/config.js:95 · dist/index.html:556",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "rounds max",
+      "value": 1000,
+      "source": "RULES · src/config.js:95 · dist/index.html:556",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "rounds value",
+      "value": 5,
+      "source": "RULES · src/config.js:95 · dist/index.html:556",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "terrain label",
+      "value": "Terrain",
+      "source": "RULES · src/config.js:96 · dist/index.html:557",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "terrain choices",
+      "value": "random, hills, mountains, flat",
+      "source": "RULES · src/config.js:96 · dist/index.html:557",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "walls label",
+      "value": "Walls",
+      "source": "RULES · src/config.js:97 · dist/index.html:558",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "walls choices",
+      "value": "open, concrete, padded, bounce, spring, wrap, random, erratic",
+      "source": "RULES · src/config.js:97 · dist/index.html:558",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "windMode label",
+      "value": "Wind",
+      "source": "RULES · src/config.js:98 · dist/index.html:559",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "windMode choices",
+      "value": "changing, constant, none",
+      "source": "RULES · src/config.js:98 · dist/index.html:559",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "format label",
+      "value": "Firing format",
+      "source": "RULES · src/config.js:99 · dist/index.html:560",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "format choices",
+      "value": "sequential, volley, simultaneous",
+      "source": "RULES · src/config.js:99 · dist/index.html:560",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "teams label",
+      "value": "Teams",
+      "source": "RULES · src/config.js:100 · dist/index.html:561",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "teams choices",
+      "value": "none, standard, corporate, vicious",
+      "source": "RULES · src/config.js:100 · dist/index.html:561",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "order label",
+      "value": "Turn order",
+      "source": "RULES · src/config.js:101 · dist/index.html:562",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "order choices",
+      "value": "random, round-robin, winners-first, losers-first",
+      "source": "RULES · src/config.js:101 · dist/index.html:562",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "gravity label",
+      "value": "Gravity (%)",
+      "source": "RULES · src/config.js:102 · dist/index.html:563",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "gravity min",
+      "value": 25,
+      "source": "RULES · src/config.js:102 · dist/index.html:563",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "gravity max",
+      "value": 400,
+      "source": "RULES · src/config.js:102 · dist/index.html:563",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "gravity value",
+      "value": 100,
+      "source": "RULES · src/config.js:102 · dist/index.html:563",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "drag label",
+      "value": "Air resistance",
+      "source": "RULES · src/config.js:103 · dist/index.html:564",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "drag min",
+      "value": 0,
+      "source": "RULES · src/config.js:103 · dist/index.html:564",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "drag max",
+      "value": 20,
+      "source": "RULES · src/config.js:103 · dist/index.html:564",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "drag value",
+      "value": 0,
+      "source": "RULES · src/config.js:103 · dist/index.html:564",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "tunneling label",
+      "value": "Shell penetration",
+      "source": "RULES · src/config.js:104 · dist/index.html:565",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "tunneling choices",
+      "value": "on, off",
+      "source": "RULES · src/config.js:104 · dist/index.html:565",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "suspend label",
+      "value": "Chance of suspended dirt (%)",
+      "source": "RULES · src/config.js:105 · dist/index.html:566",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "suspend min",
+      "value": 0,
+      "source": "RULES · src/config.js:105 · dist/index.html:566",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "suspend max",
+      "value": 100,
+      "source": "RULES · src/config.js:105 · dist/index.html:566",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "suspend value",
+      "value": 0,
+      "source": "RULES · src/config.js:105 · dist/index.html:566",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "environment label",
+      "value": "Environment",
+      "source": "RULES · src/config.js:106 · dist/index.html:567",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "environment choices",
+      "value": "clear, lightning, meteors, random",
+      "source": "RULES · src/config.js:106 · dist/index.html:567",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "hostile label",
+      "value": "Hazard damage",
+      "source": "RULES · src/config.js:107 · dist/index.html:568",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "hostile choices",
+      "value": "on, off",
+      "source": "RULES · src/config.js:107 · dist/index.html:568",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "startingCash label",
+      "value": "Starting cash ($)",
+      "source": "RULES · src/config.js:108 · dist/index.html:569",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "startingCash min",
+      "value": 0,
+      "source": "RULES · src/config.js:108 · dist/index.html:569",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "startingCash max",
+      "value": 1000000,
+      "source": "RULES · src/config.js:108 · dist/index.html:569",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "startingCash value",
+      "value": 0,
+      "source": "RULES · src/config.js:108 · dist/index.html:569",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "interest label",
+      "value": "Bank interest (%)",
+      "source": "RULES · src/config.js:109 · dist/index.html:570",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "interest min",
+      "value": 0,
+      "source": "RULES · src/config.js:109 · dist/index.html:570",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "interest max",
+      "value": 30,
+      "source": "RULES · src/config.js:109 · dist/index.html:570",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "interest value",
+      "value": 5,
+      "source": "RULES · src/config.js:109 · dist/index.html:570",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "market label",
+      "value": "Free market",
+      "source": "RULES · src/config.js:110 · dist/index.html:571",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "market choices",
+      "value": "off, on",
+      "source": "RULES · src/config.js:110 · dist/index.html:571",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "computersBuy label",
+      "value": "Computer purchases",
+      "source": "RULES · src/config.js:111 · dist/index.html:572",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "computersBuy choices",
+      "value": "on, off",
+      "source": "RULES · src/config.js:111 · dist/index.html:572",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "scoring label",
+      "value": "Scoring",
+      "source": "RULES · src/config.js:112 · dist/index.html:573",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "scoring choices",
+      "value": "standard, basic, greedy",
+      "source": "RULES · src/config.js:112 · dist/index.html:573",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "arms label",
+      "value": "Arms level",
+      "source": "RULES · src/config.js:113 · dist/index.html:574",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "arms min",
+      "value": 0,
+      "source": "RULES · src/config.js:113 · dist/index.html:574",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "arms max",
+      "value": 4,
+      "source": "RULES · src/config.js:113 · dist/index.html:574",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "arms value",
+      "value": 4,
+      "source": "RULES · src/config.js:113 · dist/index.html:574",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "taunts label",
+      "value": "Talking tanks",
+      "source": "RULES · src/config.js:114 · dist/index.html:575",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "taunts choices",
+      "value": "off, computers, all",
+      "source": "RULES · src/config.js:114 · dist/index.html:575",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "talkChance label",
+      "value": "Talk probability (%)",
+      "source": "RULES · src/config.js:115 · dist/index.html:576",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "talkChance min",
+      "value": 0,
+      "source": "RULES · src/config.js:115 · dist/index.html:576",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "talkChance max",
+      "value": 100,
+      "source": "RULES · src/config.js:115 · dist/index.html:576",
+      "unit": ""
+    },
+    {
+      "group": "RULES",
+      "name": "talkChance value",
+      "value": 100,
+      "source": "RULES · src/config.js:115 · dist/index.html:576",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy label",
+      "value": "Easy",
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy aimErr",
+      "value": 7,
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy powErr",
+      "value": 0.12,
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy useWind",
+      "value": false,
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy learn",
+      "value": 0.25,
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy think",
+      "value": 1.6,
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "easy smartWeapons",
+      "value": false,
+      "source": "DIFFICULTY · src/config.js:130 · dist/index.html:591",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium label",
+      "value": "Medium",
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium aimErr",
+      "value": 3,
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium powErr",
+      "value": 0.05,
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium useWind",
+      "value": true,
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium learn",
+      "value": 0.5,
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium think",
+      "value": 1.3,
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "medium smartWeapons",
+      "value": false,
+      "source": "DIFFICULTY · src/config.js:131 · dist/index.html:592",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard label",
+      "value": "Hard",
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard aimErr",
+      "value": 1.2,
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard powErr",
+      "value": 0.02,
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard useWind",
+      "value": true,
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard learn",
+      "value": 0.7,
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard think",
+      "value": 1.1,
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "hard smartWeapons",
+      "value": true,
+      "source": "DIFFICULTY · src/config.js:132 · dist/index.html:593",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert label",
+      "value": "Expert",
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert aimErr",
+      "value": 0.3,
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert powErr",
+      "value": 0.006,
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert useWind",
+      "value": true,
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert learn",
+      "value": 0.9,
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert think",
+      "value": 0.9,
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "DIFFICULTY",
+      "name": "expert smartWeapons",
+      "value": true,
+      "source": "DIFFICULTY · src/config.js:133 · dist/index.html:594",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "0",
+      "value": "moron",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "1",
+      "value": "shooter",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "2",
+      "value": "poolshark",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "3",
+      "value": "tosser",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "4",
+      "value": "chooser",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "5",
+      "value": "spoiler",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "PERSONAS",
+      "name": "6",
+      "value": "cyborg",
+      "source": "PERSONAS · src/config.js:136 · dist/index.html:597",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "flat amplitude",
+      "value": 0.06,
+      "source": "TERRAIN_PROFILES · src/terrain.js:22 · dist/index.html:644",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "flat waves",
+      "value": 5,
+      "source": "TERRAIN_PROFILES · src/terrain.js:22 · dist/index.html:644",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "flat ridges",
+      "value": 1,
+      "source": "TERRAIN_PROFILES · src/terrain.js:22 · dist/index.html:644",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "flat ridgeAmplitude",
+      "value": 0.08,
+      "source": "TERRAIN_PROFILES · src/terrain.js:22 · dist/index.html:644",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "flat roughness",
+      "value": 0.4,
+      "source": "TERRAIN_PROFILES · src/terrain.js:22 · dist/index.html:644",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "hills amplitude",
+      "value": 0.18,
+      "source": "TERRAIN_PROFILES · src/terrain.js:23 · dist/index.html:645",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "hills waves",
+      "value": 6,
+      "source": "TERRAIN_PROFILES · src/terrain.js:23 · dist/index.html:645",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "hills ridges",
+      "value": 2,
+      "source": "TERRAIN_PROFILES · src/terrain.js:23 · dist/index.html:645",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "hills ridgeAmplitude",
+      "value": 0.12,
+      "source": "TERRAIN_PROFILES · src/terrain.js:23 · dist/index.html:645",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "hills roughness",
+      "value": 0.7,
+      "source": "TERRAIN_PROFILES · src/terrain.js:23 · dist/index.html:645",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "mountains amplitude",
+      "value": 0.275,
+      "source": "TERRAIN_PROFILES · src/terrain.js:24 · dist/index.html:646",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "mountains waves",
+      "value": 7,
+      "source": "TERRAIN_PROFILES · src/terrain.js:24 · dist/index.html:646",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "mountains ridges",
+      "value": 3,
+      "source": "TERRAIN_PROFILES · src/terrain.js:24 · dist/index.html:646",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "mountains ridgeAmplitude",
+      "value": 0.08,
+      "source": "TERRAIN_PROFILES · src/terrain.js:24 · dist/index.html:646",
+      "unit": ""
+    },
+    {
+      "group": "TERRAIN_PROFILES",
+      "name": "mountains roughness",
+      "value": 0.9,
+      "source": "TERRAIN_PROFILES · src/terrain.js:24 · dist/index.html:646",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "aim left/right",
+      "value": 50,
+      "source": "src/main.js:107 · dist/index.html:3797",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "fine aim",
+      "value": 8,
+      "source": "src/main.js:107 · dist/index.html:3797",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "power up/down",
+      "value": 320,
+      "source": "src/main.js:107 · dist/index.html:3797",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "fine power",
+      "value": 60,
+      "source": "src/main.js:107 · dist/index.html:3797",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "drag multiplier",
+      "value": 2.2,
+      "source": "src/main.js:195 · dist/index.html:3885",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "angle limits",
+      "value": "0..180",
+      "source": "src/main.js:107 · dist/index.html:3797",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "power limits",
+      "value": "0..1000",
+      "source": "src/main.js:107 · dist/index.html:3797",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "bindings",
+      "value": "Shift fine, F drive, Space/Enter fire, Q/E or Tab cycle, R repair, Escape pause, T chat",
+      "source": "src/main.js:74 · dist/index.html:3764",
+      "unit": ""
+    },
+    {
+      "group": "main",
+      "name": "speed",
+      "value": "1,2,4",
+      "source": "src/main.js:173 · dist/index.html:3863",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "speed",
+      "value": "power × 0.9",
+      "source": "launchSpeed · src/physics.js:6 · dist/index.html:871",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "drag",
+      "value": "1 - drag × 0.08 / 120",
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "roller",
+      "value": 100,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "padded",
+      "value": 0.65,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "spring",
+      "value": 1.22,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "grace",
+      "value": 0.3,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "magnetic",
+      "value": 1200,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "field",
+      "value": 70,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "intercept",
+      "value": 27,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "reflection",
+      "value": 29,
+      "source": "shieldContact · src/physics.js:99 · dist/index.html:964",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "heat",
+      "value": 85,
+      "source": "guide · src/physics.js:109 · dist/index.html:974",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "minimumGuided",
+      "value": 180,
+      "source": "guide · src/physics.js:109 · dist/index.html:974",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "penetration",
+      "value": "min(24,speed/35), velocity × 0.88, stop at 8 or depth 0.1",
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "physics",
+      "name": "lostMargin",
+      "value": 60,
+      "source": "step · src/physics.js:24 · dist/index.html:889",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "angle",
+      "value": "55 or 125",
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "power",
+      "value": 500,
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "pad",
+      "value": 16,
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "margin",
+      "value": 0.055,
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "jitter",
+      "value": 0.25,
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "randomTerrain",
+      "value": "50% hills, 40% mountains, 10% flat",
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "windStep",
+      "value": 2,
+      "source": "nextTurn · src/game.js:152 · dist/index.html:1636",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "fuel",
+      "value": "1 + rise per pixel",
+      "source": "movementStep · src/game.js:220 · dist/index.html:1704",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "support",
+      "value": "center and ±9",
+      "source": "restY · src/game.js:115 · dist/index.html:1599",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "separation",
+      "value": 34,
+      "source": "movementStep · src/game.js:220 · dist/index.html:1704",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "damage",
+      "value": "round(max × (1 - max(0,distance - 8)/radius)^0.75)",
+      "source": "damageArea · src/game.js:338 · dist/index.html:1822",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "centerOffset",
+      "value": 9,
+      "source": "tankCenter · src/physics.js:21 · dist/index.html:886",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "shield",
+      "value": "absorbs incoming damage before health",
+      "source": "applyDamage · src/game.js:349 · dist/index.html:1833",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "points",
+      "value": "enemy damage including shield, allies minus half rounded up, basic zero",
+      "source": "applyDamage · src/game.js:349 · dist/index.html:1833",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "kill",
+      "value": 100,
+      "source": "kill · src/game.js:363 · dist/index.html:1847",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "basicKill",
+      "value": 200,
+      "source": "kill · src/game.js:363 · dist/index.html:1847",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "friendlyKill",
+      "value": -100,
+      "source": "kill · src/game.js:363 · dist/index.html:1847",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "death",
+      "value": "missile after 0.35 s at 0.9 scale",
+      "source": "kill · src/game.js:363 · dist/index.html:1847",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "hazardSeconds",
+      "value": 8,
+      "source": "update · src/game.js:375 · dist/index.html:1859",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "shotLimit",
+      "value": 25,
+      "source": "updateFlight · src/game.js:452 · dist/index.html:1936",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "turnCap",
+      "value": "30 × tanks",
+      "source": "battleDone · src/game.js:411 · dist/index.html:1895",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "repair",
+      "value": 10,
+      "source": "useRepair · src/game.js:209 · dist/index.html:1693",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "chuteSpeed",
+      "value": 70,
+      "source": "updateSettle · src/game.js:521 · dist/index.html:2005",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "chuteThreshold",
+      "value": 5,
+      "source": "constructor · src/game.js:7 · dist/index.html:1491",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "settle",
+      "value": 0.45,
+      "source": "updateSettle · src/game.js:521 · dist/index.html:2005",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "blast",
+      "value": "0.8s, nuke 1.6s, dirt 0.6s, wait 70%",
+      "source": "detonate · src/game.js:323 · dist/index.html:1807",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "splitSpacing",
+      "value": 75,
+      "source": "handleImpact · src/game.js:481 · dist/index.html:1965",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "leapfrog",
+      "value": "scale +0.25, vx ×0.8, vy = -0.6|vy|-120",
+      "source": "handleImpact · src/game.js:481 · dist/index.html:1965",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "survival",
+      "value": 150,
+      "source": "endRound · src/game.js:165 · dist/index.html:1649",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "income",
+      "value": "interest floored + base + positive points × 15",
+      "source": "endRound · src/game.js:165 · dist/index.html:1649",
+      "unit": ""
+    },
+    {
+      "group": "game",
+      "name": "reset",
+      "value": "all tanks regain full health next round",
+      "source": "startRound · src/game.js:62 · dist/index.html:1546",
+      "unit": ""
+    },
+    {
+      "group": "campaign",
+      "name": "resale",
+      "value": 0.8,
+      "source": "trade · src/campaign.js:24 · dist/index.html:1035",
+      "unit": ""
+    },
+    {
+      "group": "campaign",
+      "name": "fuelBundle",
+      "value": 100,
+      "source": "trade · src/campaign.js:24 · dist/index.html:1035",
+      "unit": ""
+    },
+    {
+      "group": "campaign",
+      "name": "market",
+      "value": "50..250%, 3 per demand, -3 idle",
+      "source": "closeShop · src/campaign.js:37 · dist/index.html:1048",
+      "unit": ""
+    },
+    {
+      "group": "campaign",
+      "name": "corporate",
+      "value": "one treasury per team",
+      "source": "cash · src/campaign.js:17 · dist/index.html:1028",
+      "unit": ""
+    },
+    {
+      "group": "campaign",
+      "name": "greedy",
+      "value": "cash plus resale value",
+      "source": "worth · src/campaign.js:49 · dist/index.html:1060",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "cells",
+      "value": "0..9 default 1",
+      "source": "prepare · src/arsenal.js:26 · dist/index.html:1161",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "laser",
+      "value": "range 180+200n, radius 4+n, damage 25+15n every 6px once per tank within 18",
+      "source": "prepare · src/arsenal.js:26 · dist/index.html:1161",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "plasma",
+      "value": "radius 20+12n, damage 25+13n",
+      "source": "prepare · src/arsenal.js:26 · dist/index.html:1161",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "wedge",
+      "value": "every 4 px, radius 3 + distance × 0.28 or 0.42, dirt ×0.4",
+      "source": "prepare · src/arsenal.js:26 · dist/index.html:1161",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "ballisticStep",
+      "value": 5,
+      "source": "prepare · src/arsenal.js:26 · dist/index.html:1161",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "shieldLoss",
+      "value": 4,
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "burrowSpeed",
+      "value": 140,
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "hogLength",
+      "value": 78,
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "hogSpread",
+      "value": 0.55,
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "hogTunnel",
+      "value": 5,
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "funky",
+      "value": "6 at 0.14s intervals, ±70 x, -35..30 y, scale 0.85",
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "fire",
+      "value": "9 × radius volume, heat/5 rounded up capped at twice damage",
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "arsenal",
+      "name": "liquid",
+      "value": "75 width, 3300 volume",
+      "source": "impact · src/arsenal.js:87 · dist/index.html:1222",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "target",
+      "value": "retain random enemy, cyborg favors attacker +150, missing health and up to 100 for score/10",
+      "source": "pickTarget · src/ai.js:9 · dist/index.html:1292",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "focus",
+      "value": "multiply by 1-learn, minimum 0.15",
+      "source": "plan · src/ai.js:144 · dist/index.html:1427",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "precision",
+      "value": "spoiler/cyborg ×0.04",
+      "source": "plan · src/ai.js:144 · dist/index.html:1427",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "think",
+      "value": "0.7..1.3 times profile",
+      "source": "plan · src/ai.js:144 · dist/index.html:1427",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "turnSpeed",
+      "value": 70,
+      "source": "updateAim · src/game.js:421 · dist/index.html:1905",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "powerSpeed",
+      "value": 500,
+      "source": "updateAim · src/game.js:421 · dist/index.html:1905",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "tosser",
+      "value": 0.38,
+      "source": "plan · src/ai.js:144 · dist/index.html:1427",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "solver",
+      "value": "12..86 step 3.5, reverse 94..168 step 7, power 120..1000 step 30, refine ±3 by 0.5 and ±30 by 4",
+      "source": "solve · src/ai.js:69 · dist/index.html:1352",
+      "unit": ""
+    },
+    {
+      "group": "ai",
+      "name": "move",
+      "value": 20,
+      "source": "planMove · src/ai.js:37 · dist/index.html:1320",
+      "unit": ""
+    },
+    {
+      "group": "terrain",
+      "name": "base",
+      "value": "55..70%",
+      "source": "generate · src/terrain.js:40 · dist/index.html:662",
+      "unit": ""
+    },
+    {
+      "group": "terrain",
+      "name": "roughDecay",
+      "value": 0.968,
+      "source": "generate · src/terrain.js:40 · dist/index.html:662",
+      "unit": ""
+    },
+    {
+      "group": "terrain",
+      "name": "limits",
+      "value": "20% to height-36",
+      "source": "generate · src/terrain.js:40 · dist/index.html:662",
+      "unit": ""
+    },
+    {
+      "group": "terrain",
+      "name": "dirtChord",
+      "value": 0.85,
+      "source": "addDirt · src/terrain.js:205 · dist/index.html:827",
+      "unit": ""
+    },
+    {
+      "group": "terrain",
+      "name": "wave frequency",
+      "value": "0.65–1.55 × harmonic × 2π / width",
+      "source": "generate · src/terrain.js:40 · dist/index.html:662"
+    },
+    {
+      "group": "terrain",
+      "name": "ridge frequency",
+      "value": "2.2–4.2 × harmonic × 2π / width",
+      "source": "generate · src/terrain.js:40 · dist/index.html:662"
+    },
+    {
+      "group": "terrain",
+      "name": "waves falloff",
+      "value": 1.02,
+      "source": "generate · src/terrain.js:40 · dist/index.html:662"
+    },
+    {
+      "group": "terrain",
+      "name": "ridge falloff",
+      "value": 0.8,
+      "source": "generate · src/terrain.js:40 · dist/index.html:662"
+    },
+    {
+      "group": "terrain",
+      "name": "smoothing",
+      "value": "one pass 1:2:1",
+      "source": "smooth · src/terrain.js:76 · dist/index.html:698"
+    },
+    {
+      "group": "terrain",
+      "name": "pad blending",
+      "value": "10 pixels, distance/11",
+      "source": "flatten · src/terrain.js:227 · dist/index.html:849"
+    },
+    {
+      "group": "bots",
+      "name": "near enemy",
+      "value": 150,
+      "source": "planMove · src/ai.js:37 · dist/index.html:1320"
+    },
+    {
+      "group": "bots",
+      "name": "minimum improvement",
+      "value": 10,
+      "source": "planMove · src/ai.js:37 · dist/index.html:1320"
+    },
+    {
+      "group": "bots",
+      "name": "trial angles",
+      "value": "15 to 165 by 15",
+      "source": "planMove · src/ai.js:37 · dist/index.html:1320"
+    },
+    {
+      "group": "bots",
+      "name": "trial power",
+      "value": "150 to 1000 by 100",
+      "source": "planMove · src/ai.js:37 · dist/index.html:1320"
+    },
+    {
+      "group": "bots",
+      "name": "easy chance",
+      "value": 0.4,
+      "source": "chooseWeapon · src/ai.js:116 · dist/index.html:1399"
+    },
+    {
+      "group": "bots",
+      "name": "normal chance",
+      "value": 0.6,
+      "source": "chooseWeapon · src/ai.js:116 · dist/index.html:1399"
+    },
+    {
+      "group": "bots",
+      "name": "safe range",
+      "value": "radius + 30 or +35 for smart",
+      "source": "chooseWeapon · src/ai.js:116 · dist/index.html:1399"
+    },
+    {
+      "group": "bots",
+      "name": "split weight",
+      "value": 1.6,
+      "source": "chooseWeapon · src/ai.js:116 · dist/index.html:1399"
+    },
+    {
+      "group": "bots",
+      "name": "weapon scoring",
+      "value": "10 × effective damage − price/400 + 200 for lethal",
+      "source": "chooseWeapon · src/ai.js:116 · dist/index.html:1399"
+    },
+    {
+      "group": "bots",
+      "name": "splash override",
+      "value": "error above 25 and distance above 120",
+      "source": "chooseWeapon · src/ai.js:116 · dist/index.html:1399"
+    },
+    {
+      "group": "bots",
+      "name": "random shot",
+      "value": "angle 0–180 power 50–1000",
+      "source": "plan · src/ai.js:144 · dist/index.html:1427"
+    },
+    {
+      "group": "bots",
+      "name": "tosser opening",
+      "value": "50° or 130°, power 240–840",
+      "source": "plan · src/ai.js:144 · dist/index.html:1427"
+    },
+    {
+      "group": "bots",
+      "name": "direct search",
+      "value": "9 elevations by 2 degrees",
+      "source": "solve · src/ai.js:69 · dist/index.html:1352"
+    },
+    {
+      "group": "bots",
+      "name": "think multiplier",
+      "value": "0.7 to 1.3",
+      "source": "plan · src/ai.js:144 · dist/index.html:1427"
+    },
+    {
+      "group": "timing",
+      "name": "demo wait",
+      "value": 2.5,
+      "source": "src/main.js:50 · dist/index.html:3740"
+    },
+    {
+      "group": "timing",
+      "name": "automatic advance",
+      "value": 4,
+      "source": "src/main.js:62 · dist/index.html:3752"
+    },
+    {
+      "group": "timing",
+      "name": "demo rounds",
+      "value": 999,
+      "source": "src/main.js:16 · dist/index.html:3706"
+    },
+    {
+      "group": "timing",
+      "name": "drag dead zone",
+      "value": 8,
+      "source": "src/main.js:208 · dist/index.html:3898"
+    },
+    {
+      "group": "equipment",
+      "name": "chute threshold",
+      "value": "0 to 100",
+      "source": "equip · src/arsenal.js:3 · dist/index.html:1138"
+    },
+    {
+      "group": "equipment",
+      "name": "automatic shield",
+      "value": "one charge per round",
+      "source": "startRound · src/game.js:62 · dist/index.html:1546"
+    },
+    {
+      "group": "equipment",
+      "name": "laser immunity",
+      "value": "active Super Mag",
+      "source": "prepare · src/arsenal.js:26 · dist/index.html:1161"
+    },
+    {
+      "group": "online",
+      "name": "aim interval",
+      "value": 0.08,
+      "source": "update · src/net.js:123 · dist/index.html:3245"
+    },
+    {
+      "group": "records",
+      "name": "leaderboard size",
+      "value": 10,
+      "source": "src/leaderboard.js:2 · dist/index.html:2654"
+    },
+    {
+      "group": "records",
+      "name": "name length",
+      "value": 16,
+      "source": "rank · src/leaderboard.js:5 · dist/index.html:2657"
+    },
+    {
+      "group": "bots",
+      "name": "trajectory preview",
+      "value": "Simulate a Baby Missile for up to 12 seconds, tracking shield loss locally. Reflect force and supermag contacts and subtract 4 per reflection.",
+      "source": "simulate · src/physics.js:127 · dist/index.html:992"
+    },
+    {
+      "group": "online",
+      "name": "remote presentation",
+      "value": "Draw received updates immediately without browser interpolation.",
+      "estimated": true
+    },
+    {
+      "group": "terrain",
+      "name": "randomness",
+      "value": "Godot random stream with the original distributions. Equal seeds do not produce identical maps.",
+      "estimated": true
+    },
+    {
+      "name": "HUD button repeat",
+      "value": "Tap changes angle by 1° or power by 5. Repeat after 280 ms.",
+      "source": "src/main.js:138 · dist/index.html:3828",
+      "group": "main"
+    },
+    {
+      "name": "Fast-forward",
+      "value": "Apply held input once per frame. Repeat only the simulation at 1×, 2× or 4×.",
+      "source": "src/main.js:238 · dist/index.html:3928",
+      "group": "main"
+    },
+    {
+      "name": "Driving",
+      "value": "Reject a buried turret, less than 17 px edge clearance, separation below 34 px, or an uphill rise above 0.01 on slopes steeper than 45°.",
+      "source": "src/game.js:220 · dist/index.html:1704",
+      "group": "game"
+    },
+    {
+      "name": "Movement preview",
+      "value": "Stop before the first illegal step or drop. Preview at most 20 pixels without spending fuel.",
+      "source": "src/game.js:261 · dist/index.html:1745",
+      "group": "game"
+    },
+    {
+      "name": "Driving drop",
+      "value": "For a drop above 0.5 px on a steep slope or above 1 px on any slope, preserve the starting height, settle and resume aim.",
+      "source": "src/game.js:245 · dist/index.html:1729",
+      "group": "game"
+    },
+    {
+      "name": "Launch",
+      "value": "Unit direction (cos θ, −sin θ). Start at (x, y − 13) + 23 × direction. Velocity = direction × 900 × power / 1000.",
+      "source": "src/physics.js:14 · dist/index.html:879",
+      "group": "physics"
+    },
+    {
+      "name": "Fixed integration",
+      "value": "Every 1/120 s multiply velocity by 1 − 0.08 × drag / 120, add (7 × wind, 4 × gravity percentage) / 120, then add velocity / 120 to position.",
+      "source": "src/physics.js:24 · dist/index.html:889",
+      "group": "physics"
+    },
+    {
+      "name": "Reflection",
+      "value": "With outward unit normal n, velocity becomes v − 2(v·n)n. Reset to 29 px from the center. Rollers also reflect.",
+      "source": "src/physics.js:99 · dist/index.html:964",
+      "group": "physics"
+    },
+    {
+      "name": "Fire eligibility",
+      "value": "Sequential launches one shot. Volley waits for all living tanks. Simultaneous blocks repeat fire while the shooter owns an active shot or pending blast.",
+      "source": "src/game.js:283 · dist/index.html:1767",
+      "group": "game"
+    },
+    {
+      "name": "Damage accounting",
+      "value": "Other tanks’ shields absorb damage first. Cap health loss at remaining HP. Include absorbed damage in standard scoring. Self hits bypass shields.",
+      "source": "src/game.js:349 · dist/index.html:1833",
+      "group": "game"
+    },
+    {
+      "name": "Fall damage",
+      "value": "Round 0.6 × max(0, drop − 18). A deployed parachute prevents damage. At y ≥ 862 the tank is lost.",
+      "source": "src/game.js:521 · dist/index.html:2005",
+      "group": "game"
+    },
+    {
+      "name": "Shot cost",
+      "value": "Lost = 1000000. Missed required bank = 100000. Target hit = 0. Otherwise use center distance plus 2000 within 45 px of the shooter’s base.",
+      "source": "src/ai.js:69 · dist/index.html:1352",
+      "group": "ai"
+    },
+    {
+      "name": "Tosser adjustment",
+      "value": "Retain the prior planned angle and power before random error. Add 0.38 × signed horizontal miss and clamp to 50–1000.",
+      "source": "src/ai.js:144 · dist/index.html:1427",
+      "group": "ai"
+    },
+    {
+      "name": "Ballistic targeting",
+      "value": "Keep angle fixed, try power 0 through 1000 by 5 and minimize distance to the target base.",
+      "source": "src/arsenal.js:26 · dist/index.html:1161",
+      "group": "arsenal"
+    }
+  ]
+}

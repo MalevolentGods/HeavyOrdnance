@@ -1,0 +1,5 @@
+/dist/
+/Builds/*
+!/Builds/.gdignore
+/.build/
+/.godot/

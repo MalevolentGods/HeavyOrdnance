@@ -1,0 +1,358 @@
+extends "res://menus.gd"
+var shot_path=""
+var test_path=""
+var frames=0
+var ticks=0
+var start_x=0.
+var traveled=0.
+var flew=0.
+var fired=false
+var tested_hud=false
+var aimed=false
+var mouse_down=null
+var dragging=false
+var sent_aim=""
+var capturing=false
+var stress=false
+var suite=false
+
+func _enter_tree():
+	var args=OS.get_cmdline_args()+OS.get_cmdline_user_args()
+	for i in range(args.size()-1):
+		if args[i]=="--screenshot":shot_path=args[i+1]
+		if args[i]=="--self-test":test_path=args[i+1]
+	suite=args.has("--suite")
+	stress=args.has("--stress")
+	if shot_path or test_path or stress:
+		get_window().unfocusable=true
+		if OS.has_feature("windows") and shot_path and DisplayServer.get_name()!="headless":
+			var handle=DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE)
+			var command="""Add-Type -Namespace Heavy -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w,IntPtr after,int x,int y,int cx,int cy,uint flags);'; [Heavy.Window]::SetWindowPos([IntPtr]%d,[IntPtr]1,0,0,0,0,19)"""%handle
+			OS.execute("powershell.exe",["-NoProfile","-NonInteractive","-Command",command])
+		OS.low_processor_usage_mode=false
+		Engine.max_fps=60
+
+func _ready():
+	defaults()
+	art()
+	seed(187)
+	terrain("mountains")
+	demo=preload("res://campaign.gd").new()
+	demo.defaults()
+	demo.rules.rounds=999
+	demo.rules.terrain="mountains"
+	for i in 4:
+		demo.players[i].type="ai"
+		demo.players[i].difficulty=["hard","expert","medium","hard"][i]
+		demo.players[i].name=db.DEFAULT_NAMES[i]
+	demo.begin(demo.players)
+	demo.sky=1
+	demo.rules.terrain="random"
+	randomize()
+	add_child(ui)
+	ui.size=Vector2(1536,864)
+	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	dealer.connect(dealer_menu)
+	hud_change.connect(battle)
+	finished.connect(score_menu)
+	leaders=read_save(BOARD,[])
+	menu()
+	if suite:call_deferred("verify_all")
+	if stress:
+		for t in players:t.type="ai";t.difficulty="expert"
+		rules.rounds=4
+		rules.startingCash=50000
+		rules.terrain="flat"
+		begin(players)
+
+func _exit_tree():
+	if demo:demo.free()
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		held.clear()
+		pressed_hold=Vector2.ZERO
+		mouse_down=null
+
+func _input(e):
+	if e is InputEventKey:
+		var k=e.keycode
+		if not e.pressed:
+			held.erase(k)
+			return
+		if e.echo:return
+		if rebind>=0:
+			if k!=KEY_ESCAPE:
+				var idx=keys.find(k)
+				if idx>=0:keys[idx]=keys[rebind]
+				keys[rebind]=k
+			key_menu()
+			return
+		if k==KEY_ESCAPE:
+			if moving:moving=false
+			elif screen=="battle":pause_menu()
+			elif screen=="pause":battle()
+			elif screen=="equipment":
+				if phase=="shop":dealer_menu()
+				else:battle()
+			elif screen in ["settings","keys","online"]:menu()
+			return
+		if screen!="battle":return
+		if online and is_instance_valid(chat_line) and chat_line.has_focus():return
+		if online and k==KEY_T:
+			chat_line.grab_focus()
+			get_viewport().set_input_as_handled()
+			return
+		held[k]=true
+		var t=tanks[turn]
+		if not online and rules.format=="simultaneous":
+			var idx=keys.find(k)
+			if idx<0 or idx>=humans.size()*6:return
+			t=humans[int(idx/6)]
+			if not controllable(t):return
+			turn=t.id
+			if idx%6==4:cycle(t,1)
+			if idx%6==5:fire(t)
+			return
+		if not controllable(t):return
+		if k==KEY_F:drive_mode()
+		if moving:return
+		match k:
+			KEY_SPACE,KEY_ENTER:fire(t)
+			KEY_E,KEY_TAB:cycle(t,-1 if e.shift_pressed else 1)
+			KEY_Q:cycle(t,-1)
+			KEY_R:equip(t,"battery",true)
+	elif screen=="battle" and not moving:
+		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+			dragging=false
+			mouse_down=e.position if e.pressed and e.position.y>105 else null
+		if e is InputEventMouseMotion and mouse_down!=null and (dragging or get_viewport().get_screen_transform().basis_xform(e.position-mouse_down).length()>=8):
+			dragging=true
+			var t=tanks[turn]
+			if controllable(t):
+				var d=e.position-Vector2(t.x,t.y-13)
+				t.a=clamp(rad_to_deg(atan2(max(-d.y,-5),d.x)),0,180)
+				t.p=clamp(d.length()*2.2,0,1000)
+
+func axis(a,b):
+	return int(held.has(a))-int(held.has(b))
+
+func input_step():
+	if screen!="battle":return
+	if not online and rules.format=="simultaneous":
+		for i in humans.size():
+			var u=humans[i]
+			if controllable(u):
+				var j=i*6
+				u.a=clamp(u.a+axis(keys[j],keys[j+1])*50*D,0,180)
+				u.p=clamp(u.p+axis(keys[j+2],keys[j+3])*320*D,0,1000)
+		return
+	var t=tanks[turn]
+	if not controllable(t):return
+	repeat_delay=max(0.,repeat_delay-D)
+	var hold=pressed_hold if not repeat_delay else Vector2.ZERO
+	var d=axis(KEY_LEFT,KEY_RIGHT)+hold.x
+	var fine=held.has(KEY_SHIFT)
+	if moving:
+		if not d:drive_clock=0.
+		else:drive_clock+=D*20
+		if drive_clock>=1:
+			drive_clock-=1
+			if online:send({t="move",d=-sign(d)})
+			elif not drive(t,-sign(d)):
+				moving=false
+				say("BLOCKED OR OUT OF FUEL")
+			elif phase=="settle":moving=false
+	else:
+		t.a=clamp(t.a+d*D*(8 if fine else 50),0,180)
+		t.p=clamp(t.p+(axis(KEY_UP,KEY_DOWN)+hold.y)*D*(60 if fine else 320),0,1000)
+	if online:
+		last_aim+=D
+		var aim_key="%.1f|%d|%s"%[t.a,round(t.p),t.weapon]
+		if last_aim>.08 and aim_key!=sent_aim:
+			sent_aim=aim_key
+			send({t="aim",a=t.a,p=t.p,w=t.weapon})
+			last_aim=0
+
+func _physics_process(_dt):
+	if screen in ["menu","settings","keys"]:
+		demo.step()
+		if demo.phase=="roundOver":
+			demo_age+=D
+			if demo_age>=2.5:
+				demo_age=0.
+				demo.shop()
+	if test_path:test_run()
+	if stress:
+		for i in 80:
+			if phase=="roundOver":
+				print("finished ",rules.format," ",number," turns ",count)
+				if number==3:
+					get_tree().quit()
+					return
+				rules.format="volley" if number==1 else "simultaneous"
+				shop()
+			step()
+		return
+	if screen=="battle":
+		input_step()
+		for i in speed:
+			if not online:step()
+			if screen!="battle":break
+
+func _process(dt):
+	frames+=1
+	elapsed+=dt
+	lifetime-=dt
+	flash=max(0.,flash-dt)
+	for a in particles:
+		a[0]+=a[1]*dt
+		a[1].y+=400*dt
+		a[2]-=dt
+	particles=particles.filter(func(a):return a[2]>0)
+	update_hud()
+	if peer:poll_net()
+	queue_redraw()
+	if shot_path and frames>=120 and not capturing:
+		capturing=true
+		await RenderingServer.frame_post_draw
+		var img=get_viewport().get_texture().get_image()
+		var err=img.save_png(shot_path)
+		if err:push_error("Screenshot failed "+str(err))
+		if not test_path:get_tree().quit(err)
+
+func press(k,down=true):
+	var e=InputEventKey.new()
+	e.keycode=k
+	e.pressed=down
+	_input(e)
+
+func test_run():
+	ticks+=1
+	if ticks==1:
+		seed(400)
+		rules.startingCash=10000
+		rules.terrain="flat"
+		rules.windMode="none"
+		rules.order="round-robin"
+		start_button.pressed.emit()
+		trade(tanks[0],"fuel",true)
+		start_round()
+		start_x=tanks[0].x
+		press(KEY_F)
+		press(KEY_RIGHT)
+	if ticks==32:
+		press(KEY_RIGHT,false)
+		press(KEY_F)
+		traveled=tanks[0].x-start_x
+		press(KEY_DOWN)
+		press(KEY_RIGHT)
+	if ticks==68:
+		press(KEY_RIGHT,false)
+		press(KEY_DOWN,false)
+		aimed=tanks[0].p<500
+		press(KEY_SPACE)
+		fired=shots.size()==1
+	if shots.size():flew=max(flew,shots[0].age)
+	if screen=="battle" and status_labels.size() and hud_drawn:
+		tested_hud=tested_hud or (status_labels.name.text.contains("HP") and status_labels.ammo.text.contains("ammo") and status_labels.round.text.contains("Round") and status_labels.score.text.contains("pts"))
+	if ticks==460:
+		var steps=[{step="move",passed=traveled>0,detail="Moved %.1f pixels with purchased fuel"%traveled},{step="act",passed=aimed and fired and flew>.05,detail="Adjusted power and fired. Tracked %.2f seconds of flight"%flew},{step="hud",passed=tested_hud,detail="Checked HP, ammunition, round and points in battle labels"}]
+		var f=FileAccess.open(test_path,FileAccess.WRITE)
+		f.store_string(JSON.stringify({version=1,steps=steps}))
+		f.close()
+		get_tree().quit(0 if steps.all(func(s):return s.passed) else 1)
+
+func verify_all():
+	muted=true
+	seed(1488)
+	settings_menu()
+	key_menu()
+	menu()
+	rules.startingCash=1000000
+	rules.rounds=100
+	rules.order="round-robin"
+	rules.suspend=10
+	rules.windMode="none"
+	rules.terrain="flat"
+	players.resize(2)
+	begin(players)
+	var buyer=tanks[0]
+	var purchased=0
+	for id in catalog:
+		if id=="baby":continue
+		var old=buyer.money
+		trade(buyer,id,true)
+		if buyer.money==old-price(id):purchased+=1
+		trade(buyer,id,false)
+		trade(buyer,id,true)
+	equipment(buyer,true)
+	var resolved=0
+	var losses=0
+	for id in guns:
+		start_round()
+		ground.fill(520.)
+		var t=tanks[0]
+		var u=tanks[1]
+		t.x=480
+		t.y=520
+		u.x=680
+		u.y=520
+		t.a=45
+		t.p=300
+		t.weapon=id
+		t.bag[id]=10
+		t.bag.battery=10
+		t.energy=2
+		if id=="baby":equipment(t);battle()
+		fire(t)
+		for i in 3900:
+			step()
+			if phase in ["aim","roundOver"]:break
+		if shots.is_empty() and pending.is_empty():resolved+=1
+		else:print("Unsettled ",id)
+		losses+=100-u.health
+	print("Purchased ",purchased," resolved ",resolved," damage ",losses)
+	start_round()
+	var shooter=tanks[0]
+	turn=0
+	var target=tanks[1]
+	ground.fill(520.)
+	shooter.x=480
+	shooter.y=520
+	target.x=580
+	target.y=520
+	shooter.bag.fuel=100
+	var direct=test_arc(shooter,target,0.,1000.,"")
+	target.shield=110
+	target.kind="force"
+	var reflected=test_arc(shooter,target,0.,1000.,"")
+	var checks=direct==0 and reflected>0 and target.shield==110
+	ground[471]=550
+	ground[472]=550
+	ground[481]=550
+	ground[490]=550
+	checks=checks and not drive(shooter,1,true) and shooter.x==480 and shooter.bag.fuel==100
+	var before=shooter.a
+	speed=4
+	press(KEY_LEFT)
+	for tick in 12:input_step()
+	press(KEY_LEFT,false)
+	checks=checks and abs(shooter.a-before-5)<.001
+	var before_points=shooter.score
+	target.shield=10
+	area(pos(target),22,35,shooter)
+	checks=checks and target.health==75 and target.shield==0 and shooter.score==before_points+35
+	print("Shield preview, ledge, aim and damage checks ",checks," ",[direct,reflected,shooter.x,shooter.a-before,target.health,shooter.score-before_points])
+	room={name="Test",code="ABCD",hostId=1,stage="lobby",settings=rules,members=[{id=1,name="Tester",spectator=false,vote=false,color="#fff"}],bots=[],chat=[]}
+	my_id=1
+	room_menu()
+	settings_menu()
+	receive({t="gameStart",settings=rules,yourTank=0,tanks=players})
+	var states=[]
+	for t in tanks:
+		states.append({id=t.id,x=150+t.id*300,y=300,h=100,sh=0,alive=true,falling=false,chute=false,score=0,money=200,kills=0,wins=0,inv={baby=-1},items={},team=0,committed=false,busy=false,serial=0,shieldType=null,energy=1,threshold=5,parachuteOn=true,guidance=null,contact=false,targetId=null,defense=null,auto=false,a=55,p=500,w="baby"})
+	var frame={t="snap",phase="aim",round=1,theme=1,wind=0,turn=0,wall="open",betrayal=false,marketPrices={},deadlines={},turnEnds=null,tanks=states,proj=[],blasts=[],ev=[],terrain={runs=[{start=0,heights=[3200],holes=[]}]}}
+	receive(JSON.parse_string(JSON.stringify(frame)))
+	print("Snapshot ",screen," surface ",ground[0])
+	get_tree().quit(0 if checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
