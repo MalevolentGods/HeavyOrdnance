@@ -162,7 +162,7 @@ func damage(t,n,src):
 			src.kills+=1
 			award(src,200 if rules.scoring=="basic" else 100)
 		elif src:award(src,-100)
-		pending.append([.35,pos(t)+Vector2(0,3),"missile",src,.9])
+		pending.append([.35,pos(t)+Vector2(0,3),"missile",src,.9,2.0])
 		talk(t,true)
 
 func talk(t,dead=false):
@@ -176,9 +176,9 @@ func area(at,r,power,src,spare=false):
 		var d=max(0,pos(t).distance_to(at)-8)
 		if d<r:damage(t,round(power*pow(1-d/r,.75)),src)
 
-func blast(at,id,src,k=1.0,hang=false):
+func blast(at,id,src,k=1.0,hang=false,radius_multiplier=1.0):
 	var w=guns[id]
-	var r=w.radius*k
+	var r=w.radius*k*radius_multiplier
 	disc(at,r,hang,w.has("dirt"))
 	blasts.append({pos=at,r=r,t=0.0,dur=1.6 if w.has("nuke") else (.6 if w.has("dirt") else .8),color=db.TEAM_COLORS.pick_random().hex if id=="funky" else ("d8a479" if w.has("dirt") else "ff8138")})
 	sound.emit("dirt" if w.has("dirt") else "explode",r)
@@ -387,7 +387,7 @@ func impact(p,event):
 	elif w.family=="Fire" or p.id=="liquiddirt":pool(p)
 	elif p.id=="disrupter":collapse()
 	elif p.id=="funky":
-		for i in 6:pending.append([i*.14,at+Vector2(randf_range(-70,70),randf_range(-35,30)),p.id,p.src,.85])
+		for i in 6:pending.append([i*.14,at+Vector2(randf_range(-70,70),randf_range(-35,30)),p.id,p.src,.85,1.0])
 	elif not w.has("split") or p.child:
 		blast(at,p.id,p.src,1+p.hops*.25,p.hang)
 		if p.hops<w.get("bounces",0) and event=="ground":

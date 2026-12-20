@@ -493,7 +493,7 @@ func step():
 		p[0]-=D
 		if p[0]<=0:
 			pending.erase(p)
-			blast(p[1],p[2],p[3],p[4])
+			blast(p[1],p[2],p[3],p[4],false,p[5])
 	if hazard!="clear" and clock>=8:
 		clock=0.
 		var x=randi_range(0,1535)

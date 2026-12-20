@@ -344,6 +344,15 @@ func verify_all():
 	area(pos(target),22,35,shooter)
 	checks=checks and target.health==75 and target.shield==0 and shooter.score==before_points+35
 	print("Shield preview, ledge, aim and damage checks ",checks," ",[direct,reflected,shooter.x,shooter.a-before,target.health,shooter.score-before_points])
+	# A tank 50 units away is inside the enlarged blast, with normal damage falloff.
+	ground.fill(520.)
+	shooter.x=530
+	damage(target,target.health,shooter)
+	for tick in 41:step()
+	checks=checks and blasts.is_empty()
+	for tick in 2:step()
+	print("Tank destruction radius ",blasts[0].r if blasts.size() else 0," nearby health ",shooter.health)
+	checks=checks and blasts.size()==1 and is_equal_approx(blasts[0].r,61.2) and shooter.health==79
 	room={name="Test",code="ABCD",hostId=1,stage="lobby",settings=rules,members=[{id=1,name="Tester",spectator=false,vote=false,color="#fff"}],bots=[],chat=[]}
 	my_id=1
 	room_menu()

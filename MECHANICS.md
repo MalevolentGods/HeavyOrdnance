@@ -612,7 +612,7 @@ Distances use world pixels, time uses seconds, angles use degrees except slope a
 - **kill** = 100 (kill · src/game.js:363 · dist/index.html:1847)
 - **basicKill** = 200 (kill · src/game.js:363 · dist/index.html:1847)
 - **friendlyKill** = -100 (kill · src/game.js:363 · dist/index.html:1847)
-- **death** = missile after 0.35 s at 0.9 scale (kill · src/game.js:363 · dist/index.html:1847)
+- **death** = missile after 0.35 s at 1.8× radius and 0.9× damage (kill · src/game.js:363 · dist/index.html:1847)
 - **hazardSeconds** = 8 (update · src/game.js:375 · dist/index.html:1859)
 - **shotLimit** = 25 (updateFlight · src/game.js:452 · dist/index.html:1936)
 - **turnCap** = 30 × tanks (battleDone · src/game.js:411 · dist/index.html:1895)
