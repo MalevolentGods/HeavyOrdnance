@@ -1,3 +1,9 @@
+## v0.2.1 (2026-12-21)
+
+### Refactor
+
+- polish visuals for all the menus and interfaces
+
 ## v0.2.0 (2026-12-20)
 
 ### Feat
