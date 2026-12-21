@@ -93,9 +93,9 @@ func _input(e):
 			key_menu()
 			return
 		if k==KEY_ESCAPE:
-			if moving:moving=false
+			if screen=="pause":battle()
+			elif moving:moving=false
 			elif screen=="battle":pause_menu()
-			elif screen=="pause":battle()
 			elif screen=="equipment":
 				if phase=="shop":dealer_menu()
 				else:battle()
@@ -259,7 +259,10 @@ func test_run():
 		fired=shots.size()==1
 	if shots.size():flew=max(flew,shots[0].age)
 	if screen=="battle" and status_labels.size() and hud_drawn:
-		tested_hud=tested_hud or (status_labels.name.text.contains("HP") and status_labels.ammo.text.contains("ammo") and status_labels.round.text.contains("Round") and status_labels.score.text.contains("pts"))
+		tested_hud=tested_hud or (
+			status_labels.name.text==tanks[turn].name and status_labels.hp.text.contains("HP")
+			and widgets.rows.size()==tanks.size() and status_labels.ammo.text.contains("ammo")
+			and status_labels.round.text.contains("Round") and status_labels.score.text.contains("pts"))
 	if ticks==460:
 		var steps=[{step="move",passed=traveled>0,detail="Moved %.1f pixels with purchased fuel"%traveled},{step="act",passed=aimed and fired and flew>.05,detail="Adjusted power and fired. Tracked %.2f seconds of flight"%flew},{step="hud",passed=tested_hud,detail="Checked HP, ammunition, round and points in battle labels"}]
 		var f=FileAccess.open(test_path,FileAccess.WRITE)
@@ -374,6 +377,13 @@ func verify_all():
 	room_menu()
 	settings_menu()
 	receive({t="gameStart",settings=rules,yourTank=0,tanks=players})
+	# Opening shop updates arrive before the server creates a battlefield.
+	receive({t="shop",done=[]})
+	var purchase={id=0,money=38000,score=0,inv={baby=-1,nuke=1},items={battery=2},defense=null,threshold=5,parachuteOn=true}
+	receive({t="snap",phase="shop",round=0,marketPrices={},tanks=[purchase]})
+	var shop_ok=screen=="shop" and tanks[0].money==38000 and tanks[0].bag.get("nuke")==1 and tanks[0].bag.get("battery")==2
+	print("Opening shop inventory ",shop_ok)
+	checks=checks and shop_ok
 	var states=[]
 	for t in tanks:
 		states.append({id=t.id,x=150+t.id*300,y=300,h=100,sh=0,alive=true,falling=false,chute=false,score=0,money=200,kills=0,wins=0,inv={baby=-1},items={},team=0,committed=false,busy=false,serial=0,shieldType=null,energy=1,threshold=5,parachuteOn=true,guidance=null,contact=false,targetId=null,defense=null,auto=false,a=55,p=500,w="baby"})

@@ -4,6 +4,7 @@ config/name="Heavy Ordnance"
 run/main_scene="res://main.tscn"
 run/max_fps=120
 [display]
+window/dpi/allow_hidpi=true
 window/size/viewport_width=1536
 window/size/viewport_height=864
 window/size/window_width_override=1280

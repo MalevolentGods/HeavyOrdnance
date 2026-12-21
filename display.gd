@@ -24,6 +24,9 @@ const MUTED="b3aba6"
 func art():
 	display.font_names=PackedStringArray(["DIN Condensed","Bahnschrift","Impact","Arial Narrow"])
 	display.font_weight=700
+	for face in [display,body]:
+		face.hinting=TextServer.HINTING_NORMAL
+		face.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_DISABLED
 	body.font_names=PackedStringArray(["Segoe UI","Arial"])
 	skytex.width=2
 	skytex.height=864
@@ -216,23 +219,6 @@ func _draw():
 		bar(0,0,1536,864,"03040bbb")
 		return
 	var t=tanks[turn]
-	var sim=rules.format=="simultaneous"
-	var left=1185 if sim else 1280
-	var board=tanks.duplicate()
-	board.sort_custom(func(a,b):return a.score>b.score)
-	bar(left,849-tanks.size()*35,1524-left,tanks.size()*35+5,"080810c5")
-	for i in board.size():
-		var u=board[i]
-		var y=871-(tanks.size()-i)*35
-		bar(left+12,y-12,12,12,u.color)
-		var team=" · T%d"%(u.team+1) if rules.teams!="none" else ""
-		word(u.name.left(12)+team,left+32,y,15,WHITE if u.alive else MUTED)
-		var value="%d · %s"%[round(u.p),guns[u.weapon].name] if sim else ("Ready" if u.locked else str(int(u.score)))
-		word(value,left+174,y,14,GOLD if u.id==turn else WHITE)
-		bar(left+32,y+5,(1480-left)*u.health/100.,3,"5bde7a" if u.health>60 else ("f2c94c" if u.health>30 else "ff5e57"))
-	if t.bag.get("parachute",0) or t.bag.get("battery",0):
-		bar(12,108,280,32,"0e0b17cb")
-		word("Chutes ×%d     Battery ×%d  [R]"%[t.bag.get("parachute",0),t.bag.get("battery",0)],23,130,17)
 	if lifetime>0:word(notice,768,170,40,GOLD,true,true)
 	if moving:word("DRIVE   ◀  ▶     F TO AIM",768,220,26,GOLD,true,true)
 	if phase=="aim" and t.type=="ai":word(t.name+" is aiming…",768,828,19,WHITE,true)
