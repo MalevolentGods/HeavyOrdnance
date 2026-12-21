@@ -11,6 +11,8 @@ Open [Releases](https://github.com/MalevolentGods/HeavyOrdnance/releases) and ex
 - **Windows 11 (x64)** — Extract the whole ZIP. Keep the `.exe` and `.pck` together and run **Heavy Ordnance.exe**. The executable is unsigned.
 - **macOS (Apple Silicon or Intel)** — Extract the ZIP and open **Heavy Ordnance.app**. macOS may block the app because it lacks Developer ID signing and notarization.
 
+To silence the title track, open **Game Settings** and set **Music** to **Off**. The game remembers your choice on this device. Battle sound effects have a separate control.
+
 ## Your first battle
 
 1. Set one tank to **Human** and pick a bot opponent. Choose the terrain, number of rounds, and firing format under **Battle settings**.

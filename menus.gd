@@ -26,6 +26,7 @@ var net_stage=""
 var net_timer=0.
 var target_screen=""
 const SAVE="user://campaign.save"
+const MUSIC_SAVE="user://music.save"
 const BOARD="user://leaders.save"
 
 func read_save(path,fallback):
@@ -41,6 +42,7 @@ func write_save(path,v):
 
 func change(s):
 	screen=s
+	update_music()
 	held.clear()
 	pressed_hold=Vector2.ZERO
 	status_labels={}
@@ -251,6 +253,11 @@ func settings_menu():
 	for k in db.RULES:
 		setting(p,k,36+i%3*325,78+int(i/3)*87,301)
 		i+=1
+	label(p,"MUSIC",36,695,301,24,14,MUTED)
+	widgets.music=options(p,["Off","On"],"On" if music_enabled else "Off",36,720,301,func(v):
+		music_enabled=v=="On"
+		update_music()
+		write_save(MUSIC_SAVE,music_enabled))
 	button(p,"DONE",716,707,292,55,room_menu if room.size() else menu,"fire")
 
 func key_menu():

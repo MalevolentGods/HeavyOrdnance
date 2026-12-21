@@ -51,7 +51,7 @@ def package(work, tag):
 
     project = work / "project"
     project.mkdir()
-    for pattern in ("*.gd", "*.gd.uid", "*.tscn", "tables.json", "project.godot"):
+    for pattern in ("*.gd", "*.gd.uid", "*.tscn", "*.mp3", "*.mp3.import", "tables.json", "project.godot"):
         for source in ROOT.glob(pattern):
             shutil.copy2(source, project)
     config = project / "project.godot"

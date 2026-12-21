@@ -11,4 +11,4 @@ check:
 mac: check
 	"$(GODOT)" --headless --path . --export-debug Mac
 windows:
-	COPYFILE_DISABLE=1 tar -cf - *.gd *.tscn project.godot export_presets.cfg tables.json | ssh zeus 'cd $(ZEUS_DIR) && tar -xf - && $(WIN_ENGINE) --headless --import && $(WIN_ENGINE) --headless --export-debug Windows && ".build\Heavy Ordnance.exe" --headless --suite && ".build\Heavy Ordnance.exe" --headless --self-test .build\test.json'
+	COPYFILE_DISABLE=1 tar -cf - *.gd *.tscn *.mp3 *.mp3.import project.godot export_presets.cfg tables.json | ssh zeus 'cd $(ZEUS_DIR) && tar -xf - && $(WIN_ENGINE) --headless --import && $(WIN_ENGINE) --headless --export-debug Windows && ".build\Heavy Ordnance.exe" --headless --suite && ".build\Heavy Ordnance.exe" --headless --self-test .build\test.json'

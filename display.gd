@@ -13,6 +13,8 @@ var demo
 var demo_age=0.
 var noise
 var sounds={}
+var music=AudioStreamPlayer.new()
+var music_enabled=true
 var notice=""
 var lifetime=0.
 const GOLD="ffc23d"
@@ -39,6 +41,12 @@ func art():
 			img.set_pixel(x,y,Color(0,0,0,rng.randf()*.14))
 	noise=ImageTexture.create_from_image(img)
 	sound.connect(play_sound)
+
+func update_music():
+	if music_enabled and screen in ["menu","settings","keys","online","room"]:
+		if not music.playing:music.play()
+	else:
+		music.stop()
 
 func play_sound(kind,amount):
 	if kind=="explode":

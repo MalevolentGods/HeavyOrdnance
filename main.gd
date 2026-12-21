@@ -55,6 +55,10 @@ func _ready():
 	dealer.connect(dealer_menu)
 	hud_change.connect(battle)
 	finished.connect(score_menu)
+	music.stream=preload("res://menu.mp3")
+	music.volume_db=-80 if suite or stress or test_path or shot_path else -9
+	add_child(music)
+	music_enabled=read_save(MUSIC_SAVE,true)
 	leaders=read_save(BOARD,[])
 	menu()
 	if suite:call_deferred("verify_all")
@@ -266,9 +270,19 @@ func test_run():
 func verify_all():
 	muted=true
 	seed(1488)
-	settings_menu()
-	key_menu()
+	music_enabled=true
 	menu()
+	var music_ok=music.playing and music.stream.loop and music.stream.get_length()>0
+	var playback=music.get_stream_playback().get_instance_id()
+	settings_menu()
+	music_ok=music_ok and widgets.music.selected==1 and playback==music.get_stream_playback().get_instance_id()
+	music_enabled=false
+	update_music()
+	key_menu()
+	music_ok=music_ok and not music.playing
+	music_enabled=true
+	menu()
+	music_ok=music_ok and music.playing
 	rules.startingCash=1000000
 	rules.rounds=100
 	rules.order="round-robin"
@@ -277,6 +291,8 @@ func verify_all():
 	rules.terrain="flat"
 	players.resize(2)
 	begin(players)
+	music_ok=music_ok and not music.playing
+	print("Menu music checks ",music_ok)
 	var buyer=tanks[0]
 	var purchased=0
 	for id in catalog:
@@ -364,4 +380,6 @@ func verify_all():
 	var frame={t="snap",phase="aim",round=1,theme=1,wind=0,turn=0,wall="open",betrayal=false,marketPrices={},deadlines={},turnEnds=null,tanks=states,proj=[],blasts=[],ev=[],terrain={runs=[{start=0,heights=[3200],holes=[]}]}}
 	receive(JSON.parse_string(JSON.stringify(frame)))
 	print("Snapshot ",screen," surface ",ground[0])
-	get_tree().quit(0 if checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	# Let the audio mixer release stopped streams before the single-frame suite exits.
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit(0 if music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
