@@ -70,3 +70,15 @@ jobs:
         with:
           token: ${{ github.token }}
           signing-key: ${{ secrets.MG_PREVIEW_SIGNING_KEY }}
+
+  notify-catalog:
+    needs: launcher
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: MalevolentGods/mg-catalog/notify@f92aab854f12b335ba6dfa5abfff72720db3c711
+        with:
+          tag: ${{ github.ref_name }}
