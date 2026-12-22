@@ -66,7 +66,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: MalevolentGods/mg-catalog@26ade9e514ef3d4e51d16bf9a9f63c020c0b0584
+      - uses: MalevolentGods/mg-catalog@ea6e739f6dcead5a60050f99ec24cf915d582dce
         with:
           token: ${{ github.token }}
           signing-key: ${{ secrets.MG_PREVIEW_SIGNING_KEY }}
