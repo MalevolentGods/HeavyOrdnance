@@ -58,3 +58,15 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           gh release create "$tag" "${flags[@]}" "${assets[@]}"
+
+  launcher:
+    needs: release
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: MalevolentGods/mg-catalog@26ade9e514ef3d4e51d16bf9a9f63c020c0b0584
+        with:
+          token: ${{ github.token }}
+          signing-key: ${{ secrets.MG_PREVIEW_SIGNING_KEY }}
