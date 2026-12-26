@@ -6,7 +6,15 @@ var shop_scroll=0
 var rebind=-1
 var leaders=[]
 var remote=[]
-var show_remote=false
+var board_index=0
+var mg_leaders=[]
+var mg_code=""
+var mg_grant=""
+var mg_confirm
+var mg_watch=false
+const MG_BOARD="user://mg_leaders.save"
+const MG_REJOIN="user://mg_rejoin.save"
+const Session=preload("res://mg_session.gd")
 var widgets={}
 var start_button
 var repeat_delay=0.0
@@ -157,8 +165,12 @@ func title(parent,text,x,y,w):
 	l.material.shader=shader
 
 func menu():
+	if mg:
+		confirm_leave()
+		return
 	if online and local_rules.size():rules=local_rules
 	if joined:send({t="leaveRoom"})
+	server_board=null
 	if peer:peer.close()
 	peer=null
 	network_status=""
@@ -229,7 +241,7 @@ func menu():
 		for j in players.size():
 			if players[j].name.strip_edges()=="":players[j].name=db.DEFAULT_NAMES[j]
 		begin(players),"fire")
-	button(p,"PLAY ONLINE",420,696,276,60,online_menu,"blue")
+	button(p,"PLAY ONLINE",420,696,276,60,mg_menu,"blue")
 	var shortcuts=[["← →","Aim",36],["↑ ↓","Power",174],["Shift","Fine aim",312],["F","Move",474],["Q / E","Weapon",594],["R","Battery",756],["Space","Fire",888],["Drag","Aim",1020]]
 	for shortcut in shortcuts:
 		var x=shortcut[2]
@@ -237,20 +249,21 @@ func menu():
 		var key=panel(p,x,777,w,30,"262632",6)
 		label(key,shortcut[0],0,0,w,30,17,WHITE,false,true)
 		label(p,shortcut[1],x+w+9,777,90,30,17,MUTED)
-	var board=remote if show_remote else leaders
+	var board=[leaders,mg_leaders,remote][board_index]
 	var row_height=28
 	var b=panel(p,720,246,396,126+max(1,min(10,board.size()))*row_height,"0b0b12ee")
 	label(b,"LEADERBOARD",18,6,360,30,23,GOLD,true)
-	button(b,"Local",18,42,174,39,func():show_remote=false;menu(),"" if show_remote else "gold")
-	button(b,"Online",204,42,174,39,func():show_remote=true;menu(),"gold" if show_remote else "")
-	if board.is_empty():label(b,"Connect in Play Online to fetch scores." if show_remote else "No local records yet.",18,96,360,36,17,MUTED,false,true)
+	for idx in 3:
+		var tab=button(b,["Local","MG Connect","Custom Server"][idx],[18,100,228][idx],42,[76,122,150][idx],39,func():board_index=idx;menu(),"gold" if board_index==idx else "")
+		tab.add_theme_font_size_override("font_size",16)
+	if board.is_empty():label(b,["No local records yet.","Complete an MG Connect match to rank.","Connect to a custom server for scores."][board_index],18,96,360,36,16,MUTED,false,true)
 	for j in min(10,board.size()):
 		var e=board[j]
 		label(b,"%02d    %s"%[j+1,e.name],18,96+j*row_height,198,row_height,17)
 		label(b,"%d pts    %d K"%[e.score,e.kills],222,96+j*row_height,156,row_height,17,GOLD).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 
 func setting(parent,k,x,y,w):
-	var def=db.RULES[k]
+	var def={label="Turn timer (seconds, 0 = off)",choices=[0,15,30,45,60,90]} if k=="turnTime" else db.RULES[k]
 	var current=room.settings if room.size() else rules
 	label(parent,def.label.to_upper(),x,y,w,24,16,MUTED)
 	if def.has("choices"):
@@ -301,12 +314,13 @@ func settings_menu():
 			for k in column[section]:
 				setting(card,k,18,y,312)
 				y+=72
+	if mg:setting(p,"turnTime",384,730,300)
 	label(p,"MUSIC",36,732,240,24,16,MUTED)
 	widgets.music=options(p,["Off","On"],"On" if music_enabled else "Off",36,757,240,func(v):
 		music_enabled=v=="On"
 		update_music()
 		write_save(MUSIC_SAVE,music_enabled))
-	label(p,"Saved on this device",294,757,300,39,17,MUTED)
+	if not mg:label(p,"Saved on this device",294,757,300,39,17,MUTED)
 	button(p,"DONE",768,738,348,60,room_menu if room.size() else menu,"fire")
 
 func key_menu():
@@ -409,6 +423,7 @@ func dealer_menu():
 	list.get_parent().set_deferred("scroll_vertical",shop_scroll)
 	widgets.list=list
 	panel(p,36,735,1080,2,"343440",0)
+	if mg:button(p,"LEAVE",36,750,222,60,confirm_leave)
 	if not online:
 		button(p,"SAVE CAMPAIGN",36,750,288,60,save_game,"gold")
 		widgets.saved=label(p,"",348,750,300,60,18,"78ec9a")
@@ -418,6 +433,9 @@ func dealer_menu():
 			send({t="shopDone"})
 			change("waiting")
 			label(ui,"Waiting for commanders…",0,360,1536,80,36,GOLD,true,true)
+			if mg:
+				chat_controls()
+				button(ui,"LEAVE",1230,766,252,60,confirm_leave)
 		else:
 			shopper+=1
 			if shopper>=humans.size():start_round()
@@ -501,15 +519,17 @@ func score_menu():
 	change("score")
 	var final=number>=rules.rounds
 	var ranked=ranks()
-	if final and not online:
+	if final and (not online or mg):
+		var records=mg_leaders if mg else leaders
 		for t in humans:
-			var old=leaders.filter(func(e):return e.name.to_lower()==t.name.to_lower())
+			if mg and t.get("auto",false):continue
+			var old=records.filter(func(e):return e.name.to_lower()==t.name.to_lower())
 			if old.size() and (old[0].score>t.score or (old[0].score==t.score and old[0].kills>=t.kills)):continue
-			if old.size():leaders.erase(old[0])
-			leaders.append({name=t.name,score=t.score,kills=t.kills,rounds=number})
-		leaders.sort_custom(func(a,b):return a.score>b.score if a.score!=b.score else a.kills>b.kills)
-		leaders=leaders.slice(0,10)
-		write_save(BOARD,leaders)
+			if old.size():records.erase(old[0])
+			records.append({name=t.name,score=t.score,kills=t.kills,rounds=number})
+		records.sort_custom(func(a,b):return a.score>b.score if a.score!=b.score else a.kills>b.kills)
+		records.resize(min(10,records.size()))
+		write_save(MG_BOARD if mg else BOARD,records)
 	var greedy=rules.scoring=="greedy"
 	var teams={}
 	if rules.teams!="none":
@@ -542,9 +562,12 @@ func score_menu():
 		elif humans.is_empty():next="Next round starts automatically"
 		label(p,next,36,footer,600,60,19,MUTED)
 	if not online and not final and humans.is_empty():
+		var panel_id=p.get_instance_id()
 		get_tree().create_timer(4).timeout.connect(func():
-			if screen=="score" and is_instance_valid(p):shop())
-	if not online or final:button(p,"MAIN MENU" if final else "ARMS DEALER",768,footer,348,60,menu if final else shop,"fire")
+			if screen=="score" and is_instance_id_valid(panel_id):shop())
+	if mg and final:
+		button(p,"RETURN TO LOBBY",720,footer,396,60,return_lobby,"fire")
+	elif not online or final:button(p,"MAIN MENU" if final else "ARMS DEALER",768,footer,348,60,menu if final else shop,"fire")
 
 func score_table(table,ranked,row_height,greedy):
 	var columns=[["SCORE",378,110],["KILLS",504,90],["WINS",610,82],["CASH",708,162],["WORTH",886,168]]
@@ -642,6 +665,7 @@ func battle():
 	status_labels.supplies=label(widgets.supplies,"",0,0,286,36,16,WHITE,false,true)
 	build_standings()
 	if online:chat_controls()
+	if mg and mine<0:label(ui,"SPECTATING   ·   Play next match",510,116,516,36,20,GOLD,true,true)
 	update_hud()
 	if clock<.1:say("ROUND "+str(int(number)))
 
@@ -760,7 +784,7 @@ func pause_menu():
 		label(p,"The battle continues while this menu is open.",24,154,552,30,18,WHITE,false,true)
 	panel(p,48,height-240,504,2,"343440",0)
 	button(p,"RESUME",48,height-214,504,60,battle,"fire")
-	button(p,"MAIN MENU",48,height-138,504,60,menu,"blue")
+	button(p,("END SESSION" if mg.authority else "LEAVE MATCH") if mg else "MAIN MENU",48,height-138,504,60,menu,"blue")
 	var key=panel(p,210,height-54,54,30,"262632",6)
 	label(key,"Esc",0,0,54,30,17,WHITE,false,true)
 	label(p,"Resume battle",276,height-54,150,30,17,MUTED)
@@ -779,7 +803,7 @@ func online_menu():
 	var height=804 if joined else 390
 	var p=panel(ui,192,(864-height)/2,1152,height,"101018fa",20)
 	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	title(p,"PLAY ONLINE",0,18,1152)
+	title(p,"CUSTOM SERVER",0,18,1152)
 	var server=panel(p,36,114,1080,144,"0b0b12ee",12)
 	label(server,"COMMANDER",18,12,252,28,22,GOLD,true)
 	label(server,"GAME SERVER",288,12,510,28,22,GOLD,true)
@@ -787,7 +811,7 @@ func online_menu():
 	field(server,address,288,48,516 if joined else 774,func(v):address=v.strip_edges(),180)
 	var status=network_status if network_status else "Enter the WebSocket address from your host, including the server path."
 	widgets.net=label(server,status,18,96,1044,34,17,"8af2af" if joined else MUTED)
-	button(p,"BACK",36,height-90,222,60,menu)
+	button(p,"BACK",36,height-90,222,60,menu if joined else mg_menu)
 	if not joined:
 		button(p,"CONNECT",768,height-90,348,60,connect_game,"fire")
 		return
@@ -847,10 +871,17 @@ func room_menu():
 	var p=panel(ui,192,18,1152,828,"101018fa",20)
 	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	title(p,"BATTLE LOBBY",0,18,1152)
-	var room_label=label(p,room.name,36,114,666,36,24)
-	room_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	label(p,room.stage.to_upper(),708,114,168,36,22,"8af2af",true,true)
-	label(p,"CODE   "+room.code,876,114,240,36,26,GOLD,true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	if mg:
+		label(p,"MG CONNECT",36,114,186,36,22,"8af2af",true)
+		label(p,room.code,246,114,422,36,23,GOLD,true,true)
+		var copy=button(p,"Copy invite",696,112,158,39,func():DisplayServer.clipboard_set(room.code),"gold")
+		copy.pressed.connect(func():copy.text="Copied!")
+		button(p,"Edit name",870,112,246,39,edit_name)
+	else:
+		var room_label=label(p,room.name,36,114,666,36,24)
+		room_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		label(p,room.stage.to_upper(),708,114,168,36,22,"8af2af",true,true)
+		label(p,"CODE   "+room.code,876,114,240,36,26,GOLD,true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	var host=room.hostId==my_id
 	var members=room.members+room.bots
 	var roster=panel(p,36,162,648,552,"0b0b12ee",12)
@@ -862,7 +893,9 @@ func room_menu():
 		var m=members[i]
 		var bot=m.has("difficulty")
 		var tag=m.difficulty if bot else ("Watching" if m.spectator else ("Ready" if m.vote else "Waiting"))
-		if m.id==my_id:ready_vote=m.vote
+		if m.id==my_id:
+			ready_vote=m.vote
+			mg_watch=m.spectator
 		var y=i*50
 		var chip=panel(list,0,y+10,20,20,m.color,5)
 		chip.get_theme_stylebox("panel").set_border_width_all(0)
@@ -881,8 +914,12 @@ func room_menu():
 	button(roster,"Change color",18,492,210,39,func():send({t="color"}))
 	widgets.net=label(roster,network_status,240,486,390,51,16,MUTED)
 	widgets.net.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	button(p,"LEAVE ROOM",36,738,252,60,func():send({t="leaveRoom"}))
-	button(p,"WITHDRAW VOTE" if ready_vote else "VOTE TO START",768,738,348,60,func():send({t="vote",on=not ready_vote}),"fire")
+	if mg:button(p,"END ROOM" if host else "LEAVE ROOM",36,738,252,60,confirm_leave)
+	else:button(p,"LEAVE ROOM",36,738,252,60,func():send({t="leaveRoom"}))
+	var vote=button(p,"WITHDRAW VOTE" if ready_vote else "VOTE TO START",768,738,348,60,func():send({t="vote",on=not ready_vote}),"fire")
+	if mg and mg_watch:
+		vote.text="WAITING FOR A SEAT"
+		vote.disabled=true
 	chat_controls()
 	chat_line.text=draft
 	if editing:
@@ -968,14 +1005,14 @@ func receive(m):
 			room=m
 			messages=[]
 			for c in room.chat:message_line(c)
-			if not online and screen!="settings":room_menu()
+			if not online and screen!="settings" and (not mg or room.stage=="lobby"):room_menu()
 		"chat":message_line(m)
 		"error":
 			network_status=m.msg
 			if widgets.has("net"):widgets.net.text=m.msg
 			say(m.msg)
 		"gameStart":
-			local_rules=rules.duplicate()
+			if not online:local_rules=rules.duplicate()
 			rules=m.settings
 			online=true
 			mine=-1 if m.yourTank==null else int(m.yourTank)
@@ -989,6 +1026,9 @@ func receive(m):
 			else:
 				change("waiting")
 				label(ui,"Waiting for commanders…",0,372,1536,64,34,GOLD,true,true)
+				if mg:
+					chat_controls()
+					button(ui,"LEAVE",1230,766,252,60,confirm_leave)
 		"roundOver","gameOver":score_menu()
 
 func snapshot(m):
@@ -1022,6 +1062,10 @@ func snapshot(m):
 	market=m.marketPrices
 	var limit=m.deadlines.get(str(mine),m.turnEnds)
 	deadline=Time.get_unix_time_from_system()+(limit-m.ts)/1000. if limit else 0.
+	if mg and m.has("surface"):
+		ground=Marshalls.base64_to_raw(m.surface).to_float32_array()
+		gaps.clear()
+		for x in m.holes:gaps[int(x)]=m.holes[x]
 	if m.has("terrain"):
 		for run in m.terrain.runs:
 			for i in run.heights.size():
@@ -1039,6 +1083,10 @@ func snapshot(m):
 		var t=tanks[int(st.id)]
 		t.merge({x=st.x,y=st.y,health=st.h,shield=st.sh,alive=st.alive,fall=st.falling,chute=st.chute,score=st.score,money=st.money,kills=st.kills,wins=st.wins,bag=st.inv.merged(st.items),team=st.team,locked=st.committed,busy=st.busy,serial=st.serial,kind=st.shieldType,energy=st.energy,threshold=st.threshold,chute_on=st.parachuteOn,guide=st.guidance,contact=st.contact,target=st.targetId,auto_shield=st.defense},true)
 		t.bag.baby=999999
+		if mg:
+			t.auto=st.auto
+			t.voice=st.voice
+			t.speech=st.speech
 		if t.id!=mine or fresh or st.auto or not t.bag.get(t.weapon,0):
 			t.a=st.a
 			t.p=st.p
@@ -1057,3 +1105,143 @@ func snapshot(m):
 	for ev in m.ev:
 		if ev.type in ["fire","hit","explode","split","turn"]:sound.emit(ev.type,ev.get("r",1))
 	if phase in ["aim","flight","settle"] and (fresh or not previous in ["aim","flight","settle"]):battle()
+
+func mg_launch():
+	var endpoint=OS.get_environment("MG_CONNECT_URL")
+	var grant=OS.get_environment("MG_CONNECT_GRANT")
+	OS.unset_environment("MG_CONNECT_GRANT")
+	OS.unset_environment("MG_CONNECT_URL")
+	if not endpoint and not grant:return
+	if endpoint!=Session.Link.ORIGIN:
+		network_status="Unrecognized service address. Update MG Launcher."
+		mg_menu()
+		return
+	if grant:
+		mg_grant=grant
+		start_mg(true)
+	else:mg_menu()
+
+func mg_menu():
+	change("online")
+	var p=panel(ui,192,160,1152,544,"101018fa",20)
+	title(p,"PLAY ONLINE",0,12,1152)
+	label(p,"MG CONNECT",36,114,350,36,26,GOLD,true)
+	label(p,"Private match  ·  Up to 8 people",412,114,704,36,19,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var card=panel(p,36,162,1080,144,"0b0b12ee")
+	label(card,"COMMANDER",18,12,260,30,20,GOLD,true)
+	label(card,"INVITE CODE",306,12,420,30,20,GOLD,true)
+	field(card,nickname,18,48,270,func(v):nickname=v)
+	var entry=field(card,mg_code,306,48,478,func(v):mg_code=v,48)
+	entry.placeholder_text="MG-XXXX-XXXX-XXXX-XXXX-XXXX"
+	entry.text_submitted.connect(func(_v):start_mg(false))
+	widgets.invite=entry
+	var join_button=button(card,"JOIN BY INVITE",802,37,260,60,func():start_mg(false),"fire")
+	join_button.disabled=mg!=null
+	widgets.net=label(card,network_status if network_status else "Use a private invite from someone you trust. No account needed to join.",18,96,1044,36,17,MUTED)
+	if mg:
+		entry.editable=false
+		button(p,"CANCEL",36,448,222,60,func():mg_end(""))
+		return
+	if mg_grant:
+		button(p,"HOST ONLINE",36,330,280,60,func():start_mg(true),"gold")
+	else:
+		label(p,"To host, sign in to MG Launcher and select Host online on the Heavy Ordnance card.",36,328,1080,42,19,WHITE)
+	if Session.Link.clean_code(mg_code) and read_save(MG_REJOIN,{}).get("code")==Session.Link.clean_code(mg_code):button(p,"REJOIN",872,328,244,60,func():start_mg(false),"blue")
+	panel(p,36,415,1080,2,"343440",0)
+	button(p,"BACK",36,448,222,60,menu)
+	button(p,"CUSTOM SERVER",768,448,348,60,func():network_status="";online_menu(),"blue")
+	if not mg_code:entry.grab_focus()
+
+func start_mg(hosting):
+	if mg:return
+	if not hosting and not Session.Link.clean_code(mg_code):
+		widgets.net.text="Paste the full invite code, including all five groups."
+		return
+	nickname=nickname.strip_edges().left(16)
+	if not nickname or nickname=="You":nickname="Host" if hosting else "Guest"
+	mg=new_session()
+	mg.message.connect(mg_message)
+	mg.ended.connect(mg_end)
+	mg.status.connect(mg_status)
+	network_status="Opening a private lobby…" if hosting else "Connecting to the host…"
+	mg_menu()
+	if hosting:mg.host(mg_grant,nickname)
+	else:
+		var saved=read_save(MG_REJOIN,{})
+		var token=saved.get("ticket","") if saved.get("code")==Session.Link.clean_code(mg_code) else ""
+		mg.join(mg_code,nickname,token)
+
+func mg_status(text):
+	network_status=text
+	if widgets.has("net"):widgets.net.text=text
+	elif screen=="battle":say(text)
+
+func mg_message(m):
+	match m.t:
+		"welcome":
+			my_id=m.id
+			network_status="Connected"
+			if not mg.authority:write_save(MG_REJOIN,{code=mg.invite,ticket=m.token})
+		"room","chat","error","gameStart","snap","shop","roundOver","gameOver":
+			if m.t=="gameStart":
+				deadline=0
+				trail_map.clear()
+				moving=false
+			receive(m)
+
+func return_lobby():
+	if online and local_rules.size():rules=local_rules
+	online=false
+	tanks=[]
+	phase="menu"
+	mine=-1
+	held.clear()
+	moving=false
+	if room.size():room_menu()
+
+func mg_end(reason):
+	if is_instance_valid(mg_confirm):mg_confirm.queue_free()
+	if mg:mg.close()
+	mg=null
+	room={}
+	return_lobby()
+	network_status=reason
+	mg_menu()
+
+func confirm_leave():
+	if not mg or is_instance_valid(mg_confirm):return
+	var host=mg.authority!=null
+	mg_confirm=ConfirmationDialog.new()
+	mg_confirm.title="End session?" if host else "Leave room?"
+	mg_confirm.dialog_text="Everyone will be disconnected." if host else ("AI will finish the match. You can only return as a spectator." if online and mine>=0 and screen!="score" else "Your place will be released.")
+	mg_confirm.ok_button_text="End session" if host else "Leave"
+	add_child(mg_confirm)
+	mg_confirm.confirmed.connect(func():
+		mg_confirm.queue_free()
+		if not mg:return
+		if not host:
+			write_save(MG_REJOIN,{})
+			mg_code=""
+		mg.leave())
+	mg_confirm.canceled.connect(mg_confirm.queue_free)
+	mg_confirm.popup_centered()
+
+func edit_name():
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Commander name"
+	dialog.ok_button_text="Save"
+	add_child(dialog)
+	var input=field(dialog,nickname,12,12,280,func(_v):pass)
+	input.custom_minimum_size=Vector2(280,39)
+	dialog.confirmed.connect(func():
+		if mg and input.text.strip_edges():
+			nickname=input.text.strip_edges()
+			send({t="rename",name=nickname})
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+	input.grab_focus()
+	input.select_all()
+
+func new_session():
+	return Session.new()

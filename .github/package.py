@@ -10,6 +10,8 @@ import sys
 import tempfile
 import zipfile
 
+import webrtc
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "4.4.1-stable"
 BASE = f"https://github.com/godotengine/godot-builds/releases/download/{VERSION}"
@@ -51,6 +53,7 @@ def package(work, tag):
 
     project = work / "project"
     project.mkdir()
+    webrtc.install(project, work)
     for pattern in ("*.gd", "*.gd.uid", "*.tscn", "*.mp3", "*.mp3.import", "tables.json", "project.godot"):
         for source in ROOT.glob(pattern):
             shutil.copy2(source, project)
@@ -60,10 +63,6 @@ def package(work, tag):
     section = "[preset.0.options]" if mac else "[preset.1.options]"
     release = (work / "templates" / template).as_posix()
     if mac:
-        # Universal export requires ASTC and the Mac template contains both builds.
-        config.write_text(config.read_text().replace(
-            "[rendering]", "[rendering]\ntextures/vram_compression/import_etc2_astc=true"
-        ))
         presets = presets.replace("res://.build/templates/macos.zip", release)
         # Apple bundle versions are numeric. Keep the full prerelease in config/version.
         numeric = tag[1:].split("-", 1)[0]
@@ -91,7 +90,7 @@ def package(work, tag):
             raise ValueError(f"Expected a universal app, found {architectures}")
     else:
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-            for file in (game, game.with_suffix(".pck")):
+            for file in (game, game.with_suffix(".pck"), work / "libwebrtc_native.windows.template_release.x86_64.dll"):
                 archive.write(file, file.name)
         with zipfile.ZipFile(output) as archive:
             archive.extractall(unpacked)

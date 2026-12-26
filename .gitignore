@@ -3,3 +3,4 @@
 !/Builds/.gdignore
 /.build/
 /.godot/
+/addons/webrtc_native/
