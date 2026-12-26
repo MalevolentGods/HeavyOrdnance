@@ -58,9 +58,11 @@ func _ready():
 	music.stream=preload("res://menu.mp3")
 	music.volume_db=-80 if suite or stress or test_path or shot_path else -9
 	add_child(music)
-	music_enabled=read_save(MUSIC_SAVE,true)
+	music_enabled=DisplayServer.get_name()!="headless" and read_save(MUSIC_SAVE,true)
 	leaders=read_save(BOARD,[])
+	mg_leaders=read_save(MG_BOARD,[])
 	menu()
+	if not (suite or stress or test_path or shot_path):mg_launch()
 	if suite:call_deferred("verify_all")
 	if stress:
 		for t in players:t.type="ai";t.difficulty="expert"
@@ -70,6 +72,8 @@ func _ready():
 		begin(players)
 
 func _exit_tree():
+	music.stop()
+	if mg:mg.close()
 	if demo:demo.free()
 
 func _notification(what):
@@ -99,6 +103,8 @@ func _input(e):
 			elif screen=="equipment":
 				if phase=="shop":dealer_menu()
 				else:battle()
+			elif screen=="settings" and room.size():room_menu()
+			elif screen=="online" and mg:mg_end("")
 			elif screen in ["settings","keys","online"]:menu()
 			return
 		if screen!="battle":return
@@ -179,6 +185,7 @@ func input_step():
 			last_aim=0
 
 func _physics_process(_dt):
+	if mg and mg.authority and not mg.closing:mg.authority.tick()
 	if screen in ["menu","settings","keys"]:
 		demo.step()
 		if demo.phase=="roundOver":
@@ -215,6 +222,10 @@ func _process(dt):
 		a[2]-=dt
 	particles=particles.filter(func(a):return a[2]>0)
 	update_hud()
+	if mg:
+		mg.poll()
+		if deadline and screen=="battle":
+			status_labels.round.text="R%d  ·  %ds"%[number,max(0,ceil(deadline-Time.get_unix_time_from_system()))]
 	if peer:poll_net()
 	queue_redraw()
 	if shot_path and frames>=120 and not capturing:
@@ -270,11 +281,53 @@ func test_run():
 		f.close()
 		get_tree().quit(0 if steps.all(func(s):return s.passed) else 1)
 
+func verify_connect():
+	var host=Session.Room.new()
+	host.create("MG-1234-5678-9ABC-DEF0-1234","Host")
+	var ok=Session.Link.clean_code(host.invite)=="123456789ABCDEF01234" and Session.Link.clean_code("ABCD")==""
+	host.command("old",{t="hello",protocol=0,name="Old"})
+	ok=ok and not host.peers.has("old")
+	host.command("guest",{t="hello",protocol=Session.Link.PROTOCOL,name="Guest"})
+	var ticket=host.tickets.find_key(2)
+	host.command("guest",{t="settings",seq=1,settings={rounds=999}})
+	ok=ok and host.rules.rounds!=999
+	host.command("local",{t="settings",seq=1,settings={format="volley",startingCash=50000}})
+	host.command("local",{t="vote",seq=2,on=true})
+	host.command("guest",{t="vote",seq=2,on=true})
+	var buy={t="buy",id="nuke",seq=3,matchId=1,round=0}
+	host.command("guest",buy)
+	var cash_left=host.tanks[1].money
+	host.command("guest",buy)
+	ok=ok and cash_left<50000 and host.tanks[1].money==cash_left
+	host.command("local",{t="shopDone",seq=3,matchId=1,round=0})
+	host.command("guest",{t="shopDone",seq=4,matchId=1,round=0})
+	host.tick()
+	var shot={t="fire",seq=5,matchId=1,round=1,serial=0,a=90,p=100,w="baby"}
+	host.command("guest",shot)
+	ok=ok and host.tanks[1].locked and host.shots.is_empty()
+	host.leave("guest")
+	ok=ok and host.tanks[1].type=="ai" and host.reservations.has(2)
+	host.admit("viewer","Guest","")
+	ok=ok and not host.owners.has(host.peers.viewer)
+	host.admit("back","Guest",ticket)
+	ok=ok and host.peers.back==2 and host.tanks[1].type=="human" and not host.tickets.has(ticket)
+	host.leave("back")
+	host.reservations[2]=Time.get_ticks_msec()-1
+	host.tick()
+	ok=ok and not host.members.has(2) and host.tanks[1].type=="ai"
+	shot.seq=4
+	host.command("local",shot)
+	ok=ok and host.shots.size()==2
+	host.free()
+	print("MG Connect protocol, permissions, inventory, volley and reconnect ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
 	music_enabled=true
 	menu()
+	var connect_ok=verify_connect()
 	var music_ok=music.playing and music.stream.loop and music.stream.get_length()>0
 	var playback=music.get_stream_playback().get_instance_id()
 	settings_menu()
@@ -392,4 +445,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

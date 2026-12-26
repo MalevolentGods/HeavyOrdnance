@@ -5,6 +5,7 @@ var keys=[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_SLASH,KEY_SPACE]
 var online=false
 var mine=-1
 var peer
+var mg
 var moving=false
 var speed=1
 var held={}
@@ -237,6 +238,11 @@ func cycle(t,d):
 	t.weapon=list[posmod(list.find(t.weapon)+d,list.size())]
 
 func send(msg):
+	if mg:
+		msg.round=number
+		if mine>=0 and mine<tanks.size():msg.serial=tanks[mine].serial
+		mg.send(msg)
+		return
 	if peer and peer.get_ready_state()==WebSocketPeer.STATE_OPEN:peer.send_text(JSON.stringify(msg))
 
 # Fast scalar integration for shot search. The live projectile handles secondary effects.

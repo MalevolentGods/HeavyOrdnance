@@ -8,7 +8,7 @@ All game assets are original and were produced locally.
 
 Open [Releases](https://github.com/MalevolentGods/HeavyOrdnance/releases) and expand **Assets** under the version you want. Choose the ZIP for your computer. The source code archives are for developers.
 
-- **Windows 11 (x64)** — Extract the whole ZIP. Keep the `.exe` and `.pck` together and run **Heavy Ordnance.exe**. The executable is unsigned.
+- **Windows 11 (x64)** — Extract the whole ZIP. Keep the `.exe`, `.pck` and WebRTC `.dll` together and run **Heavy Ordnance.exe**. The executable is unsigned.
 - **macOS (Apple Silicon or Intel)** — Extract the ZIP and open **Heavy Ordnance.app**. macOS may block the app because it lacks Developer ID signing and notarization.
 
 To silence the title track, open **Game Settings** and set **Music** to **Off**. The game remembers your choice on this device. Battle sound effects have a separate control.
@@ -40,10 +40,20 @@ For simultaneous play on one keyboard, select **Assign keys** during setup to gi
 
 ## Online play
 
-Choose **Play Online** and enter the WebSocket address from your host, including the server path (for example, `wss://example.org/ws`). Create or join a room. Press **T** to chat during battle. No public server is configured.
+**MG Connect** supports private games for up to eight people including the host and spectators. The host can fill out the battlefield with bots up to ten tanks.
+
+1. To host, sign in to MG Launcher and choose **Host online** on the Heavy Ordnance card. Choose **Copy invite** in the battle lobby and share the code privately.
+2. To join, open the game directly and choose **Play Online**, or use **Join by invite** or **Play online** in MG Launcher. Paste the code and choose **Join by invite**. Guests do not need accounts.
+3. The host can change rules, set teams and add bots. Everyone playing votes to start. Press **T** to chat during battle. People joining mid-campaign can watch and chat until the next match.
+
+If you lose your connection, AI takes over your tank. Rejoin on the same device with the same invite within two minutes to reclaim it. Choosing **Leave match** gives up your seat immediately. If the host leaves or crashes, the session ends. Completed MG Connect scores have their own local leaderboard on each device.
+
+For an existing WebSocket room choose **Play Online → Custom Server**, enter the full address from your host (for example, `wss://example.org/ws`) and create or join a room. Custom servers keep their own leaderboards.
 
 ## Contribute
 
-Open `project.godot` in Godot 4.4.1 and press F5 to play. Before submitting a change, run `godot --headless --path . --suite` from the repository root. Describe what changed and what you tested, and include screenshots for visible changes.
+Run `make webrtc` to install the checksum-verified Godot WebRTC 1.2.2 desktop extension. Open `project.godot` in Godot 4.4.1 and press F5 to play. Run `make check` for import, game tests and screenshots. Describe what changed and what you tested, and include screenshots for visible changes.
+
+Run `MG_CONNECT_CHECKOUT=/path/to/mg-connect GODOT=/path/to/godot tests/mg_multiplayer.sh --headless` with Node and the service dependencies installed. The test runs a loopback service with a temporary account and exercises all three firing formats. Set `TEST_FULL=1` for eight clients and two bots. Set `TEST_RELAY=1` with `MG_TURN_URLS` and `MG_TURN_SECRET` for a disposable TURN server. The game and tests negotiate a multiplayer protocol version independently of the release tag.
 
 See [AGENTS.md](AGENTS.md) for project structure, extended tests, builds, and release instructions.
