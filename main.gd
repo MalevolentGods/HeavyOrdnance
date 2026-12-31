@@ -328,12 +328,39 @@ func verify_connect():
 	print("MG Connect protocol, permissions, inventory, volley and reconnect ",ok)
 	return ok
 
+func verify_turn_order():
+	var sim=preload("res://campaign.gd").new()
+	sim.defaults()
+	sim.rules.merge({format="sequential",order="round-robin",startingCash=0,windMode="none"},true)
+	sim.begin(sim.players)
+	var ok=true
+	for round_index in 2:
+		if round_index:sim.start_round()
+		for i in 8:
+			if i:sim.next()
+			ok=ok and sim.turn==(round_index+i)%4
+	for mode in ["random","round-robin","winners-first","losers-first"]:
+		sim.rules.order=mode
+		sim.start_round()
+		# Eliminate the opener and a player still waiting in the queue.
+		sim.tanks[sim.turn].alive=false
+		sim.tanks[sim.order[1]].alive=false
+		for i in 20:
+			var previous=sim.turn
+			sim.tanks[previous].score=(-1 if mode=="losers-first" else 1)*(i+1)
+			sim.next()
+			ok=ok and sim.tanks[sim.turn].alive and sim.turn!=previous
+	sim.free()
+	print("Sequential turn order and two-player alternation ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
 	music_enabled=true
 	menu()
 	var era_ok=preload("res://era_checks.gd").run(self)
+	var order_ok=verify_turn_order()
 	seed(1488)
 	var connect_ok=verify_connect()
 	var music_ok=music.playing and music.stream.loop and music.stream.get_length()>0
@@ -453,4 +480,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if era_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

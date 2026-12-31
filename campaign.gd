@@ -174,12 +174,21 @@ func next(open=false):
 		if rules.windMode=="changing":wind=clamp(wind+randi_range(-2,2),-10,10)
 	order=order.filter(func(i):return tanks[i].alive)
 	if order.is_empty() or rules.format=="volley":
-		order=ranks().filter(func(t):return t.alive).map(func(t):return t.id)
-		if rules.order in ["random","round-robin"]:order.shuffle()
-		if rules.order=="losers-first":order.reverse()
-		if open and rules.order=="round-robin":
-			order.erase((number-1)%tanks.size())
-			order.push_front((number-1)%tanks.size())
+		if rules.order=="round-robin":
+			order=[]
+			var first=number-1 if open else turn+1
+			for offset in tanks.size():
+				var id=(first+offset)%tanks.size()
+				if tanks[id].alive:order.append(id)
+		else:
+			order=ranks().filter(func(t):return t.alive).map(func(t):return t.id)
+			if rules.order=="random":order.shuffle()
+			if rules.order=="losers-first":order.reverse()
+			# A shuffle or score change can put the last shooter first again.
+			if not open and rules.format=="sequential" and order.size()>1 and order[0]==turn:
+				var other=randi_range(1,order.size()-1) if rules.order=="random" else 1
+				order[0]=order[other]
+				order[other]=turn
 	if order.is_empty():return
 	turn=order.pop_front()
 	if rules.format=="simultaneous" and humans.size():turn=humans[0].id
