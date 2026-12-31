@@ -182,6 +182,7 @@ func menu():
 	room={}
 	tanks=[]
 	phase="menu"
+	select_era()
 	sky=1
 	change("menu")
 	var p=panel(ui,192,18,1152,828,"101018f5",20)
@@ -191,7 +192,7 @@ func menu():
 	var version=ProjectSettings.get_setting("application/config/version","")
 	if version!="":
 		label(p,"v"+version,916,22,200,24,16,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	label(p,"Artillery duel  ·  destructible worlds  ·  ruthless robots",0,188,1152,32,21,MUTED,false,true)
+	label(p,"Enchanted siege engines  ·  eight schools of magic" if era.unit=="siege" else "Artillery duel  ·  destructible worlds  ·  ruthless robots",0,188,1152,32,21,MUTED,false,true)
 	panel(p,36,234,1080,2,"343440",0)
 	label(p,"COMBATANTS",36,252,400,30,23,GOLD,true)
 	var list=scroll(p,36,288,677,192,players.size()*48)
@@ -227,7 +228,11 @@ func menu():
 	button(p,"+  Add combatant",36,486,192,39,func():add_player();menu()).disabled=players.size()>=10
 	if rules.format=="simultaneous":button(p,"Assign keys",240,486,172,39,key_menu)
 	if FileAccess.file_exists(SAVE):button(p,"Resume campaign",492,486,204,39,load_game,"buy")
-	label(p,"BATTLE SETTINGS",36,546,400,30,23,GOLD,true)
+	label(p,"BATTLE SETTINGS",36,546,300,30,23,GOLD,true)
+	label(p,"ERA",456,542,60,39,19,GOLD,true)
+	widgets.era=options(p,eras.keys(),rules.era,516,542,180,func(v):
+		rules.era=v
+		menu())
 	var i=0
 	for k in ["rounds","format","teams","terrain"]:
 		setting(p,k,36+i*168,582,156)
@@ -243,6 +248,10 @@ func menu():
 		begin(players),"fire")
 	button(p,"PLAY ONLINE",420,696,276,60,mg_menu,"blue")
 	var shortcuts=[["← →","Aim",36],["↑ ↓","Power",174],["Shift","Fine aim",312],["F","Move",474],["Q / E","Weapon",594],["R","Battery",756],["Space","Fire",888],["Drag","Aim",1020]]
+	if era.unit=="siege":
+		shortcuts[4][1]="Spell"
+		shortcuts[5][1]="Crystal"
+		shortcuts[6][1]="Cast"
 	for shortcut in shortcuts:
 		var x=shortcut[2]
 		var w=ceil(body.get_string_size(shortcut[0],HORIZONTAL_ALIGNMENT_LEFT,-1,17).x)+24
@@ -265,7 +274,11 @@ func menu():
 func setting(parent,k,x,y,w):
 	var def={label="Turn timer (seconds, 0 = off)",choices=[0,15,30,45,60,90]} if k=="turnTime" else db.RULES[k]
 	var current=room.settings if room.size() else rules
-	label(parent,def.label.to_upper(),x,y,w,24,16,MUTED)
+	var variant=eras.get(current.get("era","Modern"),eras.Modern)
+	var caption=variant.level if k=="arms" else def.label
+	if variant.unit=="siege":
+		caption={"taunts":"Talking engines","tunneling":"Spell penetration"}.get(k,caption)
+	label(parent,caption.to_upper(),x,y,w,24,16,MUTED)
 	if def.has("choices"):
 		options(parent,def.choices,current[k],x,y+25,w,func(v):
 			if room.size():send({t="settings",settings={k:v}})
@@ -309,7 +322,10 @@ func settings_menu():
 			if y>12:
 				panel(card,18,y+6,312,2,"343440",0)
 				y+=12
-			label(card,section.to_upper(),18,y,312,30,23,GOLD,true)
+			var caption=section
+			if (room.settings if room.size() else rules).get("era")=="Fantasy":
+				caption={"Arms & economy":"Magic & economy","Tank chatter":"Crew chatter","Shell impacts":"Spell impacts"}.get(section,section)
+			label(card,caption.to_upper(),18,y,312,30,23,GOLD,true)
 			y+=36
 			for k in column[section]:
 				setting(card,k,18,y,312)
@@ -328,7 +344,7 @@ func key_menu():
 	var p=panel(ui,210,75,1116,714)
 	heading(p,"Simultaneous controls",36,26)
 	var list=players.filter(func(t):return t.type=="human")
-	var names=["Left","Right","Power +","Power −","Weapon","Fire"]
+	var names=["Left","Right","Power +","Power −","Spell" if era.unit=="siege" else "Weapon","Cast" if era.unit=="siege" else "Fire"]
 	for j in 6:label(p,names[j],240+139*j,75,132,28,17,GOLD)
 	for i in list.size():
 		label(p,list[i].name,36,110+i*49,198,38)
@@ -345,9 +361,13 @@ func save_game():
 	widgets.saved.text="Campaign saved"
 
 func load_game():
-	var a=read_save(SAVE,[])
+	restore_campaign(read_save(SAVE,[]))
+
+func restore_campaign(a):
 	if a.size()!=7:return
 	rules=a[0]
+	if not rules.has("era"):rules.era="Modern"
+	select_era()
 	tanks=a[1]
 	number=a[2]
 	shopper=a[3]
@@ -364,10 +384,13 @@ func dollars(amount):
 		digits=digits.insert(i,",")
 	return "$"+digits
 
+func shop_group(id):
+	return catalog[id].get("school",catalog[id].family)
+
 func dealer_card(list,t,id,x,y):
 	var w=catalog[id]
 	var cost=price(id)
-	var owned=t.bag.get(id,0)
+	var owned=paid(t,id)
 	var card=panel(list,x,y,344,162,"171720",12)
 	label(card,w.name,16,9,216,32,25,WHITE,true)
 	var stock=label(card,"×%d"%owned,232,9,96,28,18,"8af2af" if owned else MUTED)
@@ -376,6 +399,9 @@ func dealer_card(list,t,id,x,y):
 	desc.vertical_alignment=VERTICAL_ALIGNMENT_TOP
 	desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var pack="%d fuel"%quantity(id) if id=="fuel" else str(int(w.bundle))
+	if w.has("school"):
+		pack=("Spell" if guns.has(id) else "Gear")+"  ·  Lv %d  ·  ×%d"%[w.level,quantity(id)]
+		stock.tooltip_text="Purchased stock only. Starter casts refill each round."
 	label(card,"%s for %s"%[pack,dollars(cost)],16,86,312,24,17,GOLD)
 	var can_sell=owned>=quantity(id)
 	for buy in [true,false]:
@@ -392,30 +418,33 @@ func dealer_menu():
 	var t=tanks[mine] if online else humans[shopper]
 	var p=panel(ui,192,18,1152,828,"101018f5",20)
 	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	title(p,"ARMS DEALER",0,18,1152)
+	if era.unit=="siege":
+		label(p,era.merchant.to_upper(),300,8,552,66,49,GOLD,true,true)
+		label(p,"Magic level %d   ·   Purchased stock shown"%rules.arms,300,70,552,28,18,MUTED,false,true)
+	else:title(p,era.merchant.to_upper(),0,18,1152)
 	label(p,t.name.to_upper(),36,24,294,36,27,GOLD,true)
 	label(p,"Round %d of %d  ·  Score %d"%[number+1,rules.rounds,t.score],36,60,294,24,17,MUTED)
 	label(p,"BALANCE",846,18,270,24,16,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	label(p,dollars(t.money),846,42,270,48,40,"8af2af",true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	panel(p,36,102,1080,2,"343440",0)
-	var families=["All equipment"]
+	var families=["All schools" if era.unit=="siege" else "All equipment"]
 	for id in catalog:
-		if available(id) and not families.has(catalog[id].family):families.append(catalog[id].family)
+		if available(id) and not families.has(shop_group(id)):families.append(shop_group(id))
 	if not family in families:family=families[0]
 	options(p,families,family,36,120,344,func(v):family=v;shop_scroll=0;dealer_menu())
 	if t.bag.get("autodefense",0):
-		button(p,"Auto defense",876,120,240,39,func():
+		button(p,gear.autodefense.name,876,120,240,39,func():
 			shop_scroll=widgets.list.get_parent().scroll_vertical
 			equipment(t,true),"gold")
 	var list=scroll(p,36,174,1082,546,0)
 	var y=0
 	for group in families.slice(1):
-		if family!="All equipment" and family!=group:continue
+		if family!=families[0] and family!=group:continue
 		label(list,group.to_upper(),0,y,400,30,23,GOLD,true)
 		y+=36
 		var i=0
 		for id in catalog:
-			if catalog[id].family!=group or not available(id):continue
+			if shop_group(id)!=group or not available(id):continue
 			dealer_card(list,t,id,360*(i%3),y+int(i/3)*174)
 			i+=1
 		y+=ceili(i/3.)*174+6
@@ -468,13 +497,14 @@ func equipment(t,prep=false):
 	var height=576 if prep else 678
 	var p=panel(ui,(1536-width)/2,(864-height)/2,width,height,"101018fa",20)
 	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	title(p,"AUTO DEFENSE" if prep else "EQUIPMENT",0,18,width)
+	title(p,gear.autodefense.name.to_upper() if prep else "EQUIPMENT",0,18,width)
 	var player=label(p,t.name.to_upper(),36,108,width-72,32,24,Color(t.color).lightened(.26),true,prep)
 	player.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	var batteries=t.bag.get("battery",0)
 	if not prep:
 		player.size.x=390
 		var stock="1 battery" if batteries==1 else "%d batteries"%batteries
+		if era.unit=="siege":stock="%d crystals"%batteries
 		var stats=label(p,"%d HP    ·    %d defense    ·    %s"%[t.health,t.shield,stock],432,108,414,32,18,WHITE)
 		stats.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	var defense=panel(p,84 if prep else 36,150,396,294,"0b0b12ee",12)
@@ -482,10 +512,10 @@ func equipment(t,prep=false):
 	var simultaneous=rules.format=="simultaneous"
 	if simultaneous and not prep:
 		label(defense,"SHIELDS",18,48,360,24,16,MUTED)
-		label(defense,"Set with Auto Defense before battle",18,73,360,39,17)
+		label(defense,"Set with %s before battle"%gear.autodefense.name,18,73,360,39,17)
 	else:
 		equipment_gear(defense,t,"Shields",t.auto_shield if prep else t.kind,prep)
-	equipment_field(defense,"PARACHUTES  ×%d"%t.bag.get("parachute",0),130,["Off","On"],"On" if t.chute_on else "Off",func(v):equip(t,"parachute",v=="On"))
+	equipment_field(defense,"%s  ×%d"%[gear.parachute.name.to_upper(),t.bag.get("parachute",0)],130,["Off","On"],"On" if t.chute_on else "Off",func(v):equip(t,"parachute",v=="On"))
 	equipment_field(defense,"FALL DAMAGE THRESHOLD",212,range(101),t.threshold,func(v):equip(t,"threshold",v))
 	if not prep:
 		var aim=panel(p,450,150,396,294,"0b0b12ee",12)
@@ -499,16 +529,16 @@ func equipment(t,prep=false):
 		target.select(max(0,target_ids.find(t.target)))
 		target.item_selected.connect(func(i):equip(t,"target",target_ids[i]))
 		if not simultaneous and t.bag.get("trigger",0):
-			equipment_field(aim,"CONTACT TRIGGERS  ×%d"%t.bag.trigger,212,["Off","On"],"On" if t.contact else "Off",func(v):equip(t,"trigger",v=="On"))
+			equipment_field(aim,"%s  ×%d"%[gear.trigger.name.to_upper(),t.bag.trigger],212,["Off","On"],"On" if t.contact else "Off",func(v):equip(t,"trigger",v=="On"))
 		else:
-			label(aim,"CONTACT TRIGGER",18,212,360,24,16,MUTED)
+			label(aim,gear.trigger.name.to_upper(),18,212,360,24,16,MUTED)
 			label(aim,"Unavailable in simultaneous battles" if simultaneous else "None in inventory",18,237,360,39,17,MUTED)
 		var power=panel(p,36,462,810,102,"0b0b12ee",12)
-		equipment_field(power,"ENERGY CELLS",18,range(10),t.energy,func(v):equip(t,"energy",v))
-		label(power,"REPAIR  ·  1 BATTERY",432,18,360,24,16,MUTED)
+		equipment_field(power,"SUN LANCE CRYSTALS" if era.unit=="siege" else "ENERGY CELLS",18,range(10),t.energy,func(v):equip(t,"energy",v))
+		label(power,"REPAIR  ·  1 CRYSTAL" if era.unit=="siege" else "REPAIR  ·  1 BATTERY",432,18,360,24,16,MUTED)
 		var repair_text="Repair  +%d HP"%min(10,100-t.health)
 		if t.health>=100:repair_text="Full health"
-		elif not batteries:repair_text="No batteries"
+		elif not batteries:repair_text="No crystals" if era.unit=="siege" else "No batteries"
 		var repair=button(power,repair_text,432,43,360,39,func():
 			equip(t,"battery",true)
 			equipment(t),"buy")
@@ -558,7 +588,7 @@ func score_menu():
 	if final and not online:button(p,"PLAY AGAIN",36,footer,300,60,func():begin(players),"blue")
 	if not final:
 		var next="Next up   ·   Round %d"%(number+1)
-		if online:next="Waiting for the Arms Dealer…"
+		if online:next="Waiting for the "+era.merchant+"…"
 		elif humans.is_empty():next="Next round starts automatically"
 		label(p,next,36,footer,600,60,19,MUTED)
 	if not online and not final and humans.is_empty():
@@ -567,7 +597,7 @@ func score_menu():
 			if screen=="score" and is_instance_id_valid(panel_id):shop())
 	if mg and final:
 		button(p,"RETURN TO LOBBY",720,footer,396,60,return_lobby,"fire")
-	elif not online or final:button(p,"MAIN MENU" if final else "ARMS DEALER",768,footer,348,60,menu if final else shop,"fire")
+	elif not online or final:button(p,"MAIN MENU" if final else era.merchant.to_upper(),768,footer,348,60,menu if final else shop,"fire")
 
 func score_table(table,ranked,row_height,greedy):
 	var columns=[["SCORE",378,110],["KILLS",504,90],["WINS",610,82],["CASH",708,162],["WORTH",886,168]]
@@ -631,6 +661,9 @@ func battle():
 	widgets.gauge.color=Color("63db99")
 	status_labels.weapon=label(p,"",724,12,178,36,24,GOLD,true,true)
 	status_labels.ammo=label(p,"",724,48,178,30,17,WHITE,false,true)
+	if era.unit=="siege":
+		status_labels.weapon.mouse_filter=Control.MOUSE_FILTER_STOP
+		status_labels.ammo.mouse_filter=Control.MOUSE_FILTER_STOP
 	status_labels.wind=label(p,"",960,12,146,36,24,GOLD,true,true)
 	status_labels.round=label(p,"",960,48,146,30,17,WHITE,false,true)
 	for data in [["◀",282,1,0],["▶",400,-1,0],["−",462,0,-1],["+",620,0,1]]:
@@ -657,7 +690,7 @@ func battle():
 	widgets.speed.visible=not online
 	widgets.mute=button(p,"",1124 if online else 1186,49,108 if online else 90,34,func():muted=not muted)
 	button(p,"Pause",1240 if online else 1284,49,118 if online else 74,34,pause_menu)
-	widgets.fire=button(p,"FIRE",1374,16,120,60,func():
+	widgets.fire=button(p,"CAST" if era.unit=="siege" else "FIRE",1374,16,120,60,func():
 		if controllable(tanks[turn]):fire(tanks[turn]),"fire")
 	widgets.supplies=panel(ui,12,110,286,36,"101018e8",9)
 	widgets.supplies.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
@@ -667,7 +700,10 @@ func battle():
 	if online:chat_controls()
 	if mg and mine<0:label(ui,"SPECTATING   ·   Play next match",510,116,516,36,20,GOLD,true,true)
 	update_hud()
-	if clock<.1:say("ROUND "+str(int(number)))
+	if clock<.1:
+		var banner="ROUND "+str(int(number))
+		if era.unit=="siege":banner+="  ·  "+era.themes[sky].name.to_upper()
+		say(banner)
 
 func controllable(t):
 	return t.type=="human" and eligible(t)
@@ -676,7 +712,7 @@ func drive_mode():
 	drive_clock=0.
 	if controllable(tanks[turn]) and rules.format!="simultaneous":
 		if tanks[turn].bag.get("fuel",0)<1:
-			say("BUY FUEL AT THE ARMS DEALER")
+			say("BUY A WIND CHARM AT THE MERCHANT" if era.unit=="siege" else "BUY FUEL AT THE ARMS DEALER")
 			moving=false
 		else:moving=not moving
 
@@ -710,7 +746,7 @@ func build_standings():
 	board.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	label(board,"STANDINGS",14,6,148,26,19,GOLD,true)
 	var value_width=210 if sim else 88
-	label(board,"POWER  /  WEAPON" if sim else "SCORE",width-value_width-14,6,value_width,26,19,GOLD,true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	label(board,("POWER  /  SPELL" if era.unit=="siege" else "POWER  /  WEAPON") if sim else "SCORE",width-value_width-14,6,value_width,26,19,GOLD,true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	widgets.rows=[]
 	for i in tanks.size():
 		var y=34+36*i
@@ -753,19 +789,26 @@ func update_hud():
 	widgets.supplies.visible=chutes>0 or batteries>0
 	if widgets.supplies.visible:
 		var shortcut="" if not online and rules.format=="simultaneous" else "  [R]"
-		status_labels.supplies.text="Chutes ×%d    ·    Battery ×%d%s"%[chutes,batteries,shortcut]
+		status_labels.supplies.text=("Feathers ×%d  ·  Crystals ×%d%s" if era.unit=="siege" else "Chutes ×%d    ·    Battery ×%d%s")%[chutes,batteries,shortcut]
 	status_labels.score.text="%d pts · %s · %d def"%[t.score,dollars(t.money),t.shield]
 	status_labels.angle.text="%d°"%round(t.a)
 	widgets.gauge.size.x=round(widgets.gauge.get_parent().size.x*t.p/1000.)
 	widgets.gauge.visible=t.p>0
 	status_labels.power.text="%d / 1000"%round(t.p)
 	status_labels.weapon.text=guns[t.weapon].name
-	status_labels.ammo.text="∞ ammo" if t.weapon=="baby" else "%d ammo"%t.bag.get(t.weapon,0)
+	var amount="∞" if t.weapon==era.basic else str(int(t.bag.get(t.weapon,0)))
+	status_labels.ammo.text=amount+(" casts" if era.unit=="siege" else " ammo")
+	if era.unit=="siege":
+		status_labels.weapon.tooltip_text=guns[t.weapon].desc
+		status_labels.ammo.tooltip_text="%d free · %d paid"%[t.free_casts.get(t.weapon,0),paid(t,t.weapon)] if t.weapon!=era.basic else "Unlimited"
+		var size=20 if guns[t.weapon].name.length()>12 else 24
+		if status_labels.weapon.get_theme_font_size("font_size")!=size:
+			status_labels.weapon.add_theme_font_size_override("font_size",size)
 	status_labels.wind.text="WIND  %+d"%wind if wind else "CALM"
 	status_labels.round.text="Round %d/%d"%[number,rules.rounds]
 	widgets.mute.text="SFX Off" if muted else "SFX On"
-	widgets.drive.text="Aim [F]" if moving else "Fuel %d"%t.bag.get("fuel",0)
-	widgets.drive.tooltip_text="Return to aiming (F)" if moving else "Drive with fuel (F)"
+	widgets.drive.text="Aim [F]" if moving else ("Wind %d" if era.unit=="siege" else "Fuel %d")%t.bag.get("fuel",0)
+	widgets.drive.tooltip_text="Return to aiming (F)" if moving else ("Move with a Wind Charm (F)" if era.unit=="siege" else "Drive with fuel (F)")
 	if rules.format=="simultaneous":widgets.drive.tooltip_text="Driving unavailable in simultaneous battles"
 	widgets.drive.modulate=Color(GOLD) if moving else Color.WHITE
 	for k in ["fire","drive","equip"]:widgets[k].disabled=not controllable(t)
@@ -916,6 +959,13 @@ func room_menu():
 	widgets.net.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if mg:button(p,"END ROOM" if host else "LEAVE ROOM",36,738,252,60,confirm_leave)
 	else:button(p,"LEAVE ROOM",36,738,252,60,func():send({t="leaveRoom"}))
+	if mg:
+		label(p,"ERA",332,748,64,38,20,GOLD,true)
+		if host:
+			widgets.era=options(p,eras.keys(),room.settings.era,392,748,180,func(v):send({t="settings",settings={era=v}}))
+		else:label(p,room.settings.era,392,748,180,39,21,WHITE,true)
+		var current=eras[room.settings.era]
+		label(p,current.level+" "+str(int(room.settings.arms)),588,748,174,39,17,MUTED)
 	var vote=button(p,"WITHDRAW VOTE" if ready_vote else "VOTE TO START",768,738,348,60,func():send({t="vote",on=not ready_vote}),"fire")
 	if mg and mg_watch:
 		vote.text="WAITING FOR A SEAT"
@@ -1013,7 +1063,8 @@ func receive(m):
 			say(m.msg)
 		"gameStart":
 			if not online:local_rules=rules.duplicate()
-			rules=m.settings
+			rules=m.settings.duplicate()
+			if not mg:rules.era="Modern"
 			online=true
 			mine=-1 if m.yourTank==null else int(m.yourTank)
 			phase="shop"
@@ -1042,7 +1093,8 @@ func snapshot(m):
 		for st in m.tanks:
 			var t=tanks[int(st.id)]
 			var bag=st.inv.merged(st.items)
-			bag.baby=999999
+			bag[era.basic]=999999
+			t.free_casts=st.get("freeCasts",{})
 			if t.id==mine and (t.money!=st.money or t.bag!=bag):changed=true
 			t.merge({money=st.money,score=st.score,bag=bag,auto_shield=st.defense,threshold=st.threshold,chute_on=st.parachuteOn},true)
 		if changed and screen=="shop":
@@ -1054,6 +1106,7 @@ func snapshot(m):
 	phase=m.phase
 	number=int(m.round)
 	sky=int(m.theme)
+	fields=m.get("fields",[])
 	wind=m.wind
 	turn=int(m.turn)
 	if rules.format!="sequential" and mine>=0:turn=mine
@@ -1082,7 +1135,9 @@ func snapshot(m):
 	for st in m.tanks:
 		var t=tanks[int(st.id)]
 		t.merge({x=st.x,y=st.y,health=st.h,shield=st.sh,alive=st.alive,fall=st.falling,chute=st.chute,score=st.score,money=st.money,kills=st.kills,wins=st.wins,bag=st.inv.merged(st.items),team=st.team,locked=st.committed,busy=st.busy,serial=st.serial,kind=st.shieldType,energy=st.energy,threshold=st.threshold,chute_on=st.parachuteOn,guide=st.guidance,contact=st.contact,target=st.targetId,auto_shield=st.defense},true)
-		t.bag.baby=999999
+		t.bag[era.basic]=999999
+		t.free_casts=st.get("freeCasts",{})
+		t.mirror=st.get("mirror",false)
 		if mg:
 			t.auto=st.auto
 			t.voice=st.voice

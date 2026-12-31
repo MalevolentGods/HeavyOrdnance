@@ -113,8 +113,20 @@ func word(s,x,y,size=16,col=WHITE,center=false,bold=false):
 func bar(x,y,w,h,c):
 	draw_rect(Rect2(x,y,w,h),Color(c))
 
+var backgrounds={}
+
 func landscape():
-	var theme=db.SKY_THEMES[sky]
+	var theme=era.themes[sky]
+	if theme.has("art"):
+		if not backgrounds.has(theme.art):
+			backgrounds[theme.art]=load("res://scenery/"+theme.art+".png")
+		draw_texture_rect(backgrounds[theme.art],Rect2(0,0,1536,864),false)
+		draw_rect(Rect2(0,0,1536,864),Color("21173420"))
+		rng.seed=876
+	else:draw_sky(theme)
+	draw_ground(theme)
+
+func draw_sky(theme):
 	if prior!=sky:
 		prior=sky
 		var grad=Gradient.new()
@@ -139,6 +151,8 @@ func landscape():
 		for x in range(0,1537,4):pts.append(Vector2(x,465+75*j+64*sin(x*.005+j*4)+23*cos(x*.018+j)+14*sin(x*.026)))
 		pts.append(Vector2(1536,864))
 		draw_colored_polygon(pts,Color(theme.hills[j]))
+
+func draw_ground(theme):
 	var edge=PackedVector2Array()
 	for x in 1536:
 		var h=ground[x]
@@ -158,11 +172,74 @@ func landscape():
 	draw_polyline(edge,Color("27151566"),9,true)
 	draw_polyline(edge,Color(theme.grass),4,true)
 
+func draw_siege(t,at,c):
+	var ink=Color("24182a")
+	var brass=Color("f2b859")
+	var facing=1 if t.a<=90 else -1
+	var mast=at+Vector2(-14*facing,-31)
+	draw_line(mast,at+Vector2(-14*facing,-7),ink,3,true)
+	draw_line(mast,at+Vector2(-14*facing,-7),brass,1,true)
+	var wave=Vector2(-facing*(13+sin(elapsed*4+t.id)*2),sin(elapsed*5+t.id)*2)
+	var flag=PackedVector2Array([mast,mast+wave,mast+wave*.6+Vector2(0,5),mast+wave+Vector2(0,10),mast+Vector2(0,10),mast])
+	draw_colored_polygon(flag,c)
+	draw_polyline(flag,ink,1.3,true)
+	draw_circle(mast,2,brass)
+	draw_rect(Rect2(at-Vector2(19,15),Vector2(38,12)),ink)
+	draw_rect(Rect2(at-Vector2(17,13),Vector2(34,7)),Color("975332"))
+	draw_line(at-Vector2(17,12),at+Vector2(17,-12),brass,1.8)
+	for i in [-10,10]:
+		var hub=at+Vector2(i,-6)
+		draw_circle(hub,7,ink)
+		draw_circle(hub,5,Color("b47542"))
+		for j in 3:
+			var spoke=Vector2(5,0).rotated(t.x/6+j*PI/3)
+			draw_line(hub-spoke,hub+spoke,ink,1.3,true)
+		draw_circle(hub,2,brass)
+	var pivot=at+Vector2(0,-13)
+	var axis=direction(t.a)
+	var tip=pivot+axis*23
+	var side=axis.orthogonal()*3.7
+	draw_line(pivot,tip,ink,8,true)
+	draw_line(pivot,tip,brass,5,true)
+	draw_colored_polygon(PackedVector2Array([pivot+axis*5,tip-axis*5+side,tip,tip-axis*5-side]),Color("7bfff9"))
+	draw_line(pivot,tip,Color.WHITE,1.2,true)
+	draw_circle(pivot,8,ink)
+	draw_circle(pivot,6,c)
+	draw_arc(pivot,6,0,TAU,18,brass,1.5,true)
+	draw_circle(pivot,2,brass)
+	if t.alive:
+		draw_circle(tip,4+t.p*.006+sin(elapsed*6),Color("3cffff6b"))
+		draw_circle(tip,2.5,Color.WHITE)
+	if t.get("mirror",false):
+		draw_circle(pos(t),30,Color("dd79fa42"))
+		draw_arc(pos(t),30,0,TAU,48,Color("ffbaff"),2,true)
+		for i in 6:draw_circle(pos(t)+Vector2(30,0).rotated(i*PI/3+elapsed),2.6,Color.WHITE)
+
+func draw_fields():
+	for f in fields:
+		var at=Vector2(f.x,f.y)
+		var c=Color(f.color)
+		for i in 5:draw_circle(at,f.r*(1-i*.15),Color(c,.09))
+		draw_arc(at,f.r,0,TAU,64,Color(c,.85),2,true)
+		for i in 32:
+			var a=elapsed*(1+i%4*.12)+i*2.4
+			var point=at+Vector2.from_angle(a)*f.r*sqrt(i/32.)
+			var v=Vector2.from_angle(a+PI*.5)
+			match f.kind:
+				"east":v=Vector2.RIGHT
+				"west":v=Vector2.LEFT
+				"lift":v=Vector2.UP
+				"well":v=Vector2.from_angle(a+PI)
+			draw_line(point,point+v*8,Color(c,.85),2,true)
+			draw_circle(point+v*8,1.6,Color.WHITE)
+		word(f.kind.to_upper()+"  "+str(ceili(f.life)),at.x,at.y-f.r-6,16,WHITE,true,true)
+
 func draw_tank(t):
 	var c=Color(t.color) if t.alive else Color("434248")
 	var at=Vector2(t.x,t.y)
 	if not t.fall:draw_line(at-Vector2(21,0),at+Vector2(21,0),Color("00000088"),5)
-	model("tank",at,16,-deg_to_rad(t.a),c)
+	if era.unit=="siege":draw_siege(t,at,c)
+	else:model("tank",at,16,-deg_to_rad(t.a),c)
 	if t.voice>0:word(t.speech,t.x,t.y-75,18,GOLD,true)
 	if not t.alive:return
 	if t.shield:
@@ -171,18 +248,22 @@ func draw_tank(t):
 	if t.chute:
 		draw_arc(at+Vector2(0,-50),28,PI,TAU,30,c,6,true)
 		for d in [-1,1]:draw_line(at+Vector2(d*28,-50),pos(t),Color.WHITE)
-	word(t.name,t.x,t.y-46,14,WHITE,true)
+	if era.unit=="siege":
+		var width=body.get_string_size(t.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+14
+		bar(t.x-width/2,t.y-67,width,20,"180e29cc")
+	word(t.name,t.x,t.y-52 if era.unit=="siege" else t.y-46,14,WHITE,true)
 	bar(t.x-18,t.y-40,36,4,"241c25")
 	bar(t.x-18,t.y-40,.36*t.health,4,"58df7e")
 	if t.id==turn and screen=="battle":
-		draw_colored_polygon([at+Vector2(-8,-66),at+Vector2(8,-66),at+Vector2(0,-58)],c)
+		var marker=at+Vector2(0,-77 if era.unit=="siege" else -66)
+		draw_colored_polygon([marker+Vector2(-8,0),marker+Vector2(8,0),marker+Vector2(0,8)],c)
 
 func _draw():
 	if demo and screen in ["menu","settings","keys"]:
 		var old_ground=ground
 		var old_sky=sky
 		var old_gaps=gaps
-		sky=demo.sky
+		sky=int(demo.sky)%era.themes.size()
 		ground=demo.ground
 		gaps=demo.gaps
 		landscape()
@@ -198,10 +279,22 @@ func _draw():
 	if not tanks.size() or screen in ["menu","settings","online","room","keys"]:
 		bar(0,0,1536,864,"01020bc4")
 		return
+	draw_fields()
 	for m in marks:
 		if m.points.size()>1:draw_polyline(m.points,Color(m.color),2,true)
 	for t in tanks:draw_tank(t)
 	for p in shots:
+		if era.unit=="siege":
+			var tint=Color(guns[p.id].color)
+			if p.trail.size()>1:
+				draw_polyline(PackedVector2Array(p.trail),Color("332048aa"),7,true)
+				draw_polyline(PackedVector2Array(p.trail),tint,3,true)
+			draw_circle(p.pos,15,Color(tint,.32))
+			draw_circle(p.pos,8,Color("281733"))
+			draw_circle(p.pos,6,tint)
+			draw_circle(p.pos,3,Color.WHITE)
+			if p.pos.y<0:word("▼",p.pos.x,135,18,GOLD,true)
+			continue
 		if p.trail.size()>1:draw_polyline(PackedVector2Array(p.trail),Color("fff0bf9a"),2,true)
 		if p.pos.y<0:word("▼",p.pos.x,135,18,GOLD,true)
 		draw_circle(p.pos,12,Color("ffad4733"))
@@ -211,7 +304,7 @@ func _draw():
 		var f=b.t/b.dur
 		var r=b.r*min(1.,f*5)
 		draw_circle(b.pos,r*1.25,Color(b.color,(1-f)*.24))
-		draw_arc(b.pos,r*(1+f*.5),0,TAU,64,Color("ffb34d",1-f),3,true)
+		draw_arc(b.pos,r*(1+f*.5),0,TAU,64,Color(Color(b.color) if era.unit=="siege" else Color("ffb34d"),1-f),3,true)
 		for i in 12:draw_circle(b.pos,r*(1-i/13.),Color(Color(b.color).lerp(Color("fffac3"),i/11.),(1-f)*.56))
 	for a in particles:draw_circle(a[0],2.4,Color("ffd583",min(1,a[2]*2)))
 	if flash>0:draw_rect(Rect2(0,0,1536,864),Color(1,.75,.3,flash))

@@ -3,7 +3,7 @@ extends RefCounted
 # bounded, compressed Heavy Ordnance messages between the host and each guest.
 const ORIGIN="wss://mg.distributed-authoring-nexus.com"
 const GAME="heavy-ordnance"
-const PROTOCOL=1
+const PROTOCOL=2
 const CHUNK=8192
 const LIMIT=1048576
 const TIMEOUT=25000

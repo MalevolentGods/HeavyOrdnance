@@ -1,0 +1,158 @@
+{
+  "unit": "siege",
+  "basic": "bolt",
+  "explosion": "ember",
+  "merchant": "Arcane Merchant",
+  "level": "Magic level",
+  "starter": {
+    "fork": 2,
+    "wall": 1,
+    "mirror": 1,
+    "frost": 1
+  },
+  "themes": [
+    {
+      "name": "The Kingdoms",
+      "art": "kingdoms",
+      "grass": "bac56e",
+      "dirt": [
+        "4d3b3a",
+        "4d3b3a",
+        "1e1826"
+      ]
+    },
+    {
+      "name": "The Arcane Realms",
+      "art": "realms",
+      "grass": "cd9cf7",
+      "dirt": [
+        "50385e",
+        "50385e",
+        "211836"
+      ]
+    },
+    {
+      "name": "The Ashlands",
+      "art": "ashlands",
+      "grass": "ff9052",
+      "dirt": [
+        "543039",
+        "543039",
+        "231821"
+      ]
+    }
+  ],
+  "preferences": {
+    "easy": [
+      "ember",
+      "rock"
+    ],
+    "normal": [
+      "chain",
+      "mag",
+      "ember"
+    ],
+    "hard": [
+      "rift",
+      "shield",
+      "spark"
+    ],
+    "expert": [
+      "meteor",
+      "void",
+      "chain",
+      "unravel",
+      "force",
+      "leech"
+    ]
+  },
+  "extras": [
+    [
+      "bones",
+      "lance"
+    ],
+    [
+      "phoenix",
+      "reap"
+    ],
+    [
+      "storm",
+      "prism"
+    ],
+    [
+      "hail",
+      "ray"
+    ],
+    [
+      "updraft",
+      "tempest"
+    ],
+    [
+      "quake",
+      "breath"
+    ]
+  ],
+  "supplies": [
+    "autodefense",
+    "battery",
+    "fuel",
+    "parachute",
+    "ember"
+  ],
+  "excavate": [
+    "worm",
+    "rift"
+  ],
+  "guns": {
+    "bolt": {"name": "Arcane Bolt", "school": "Arcane", "family": "Spell", "level": 0, "price": 0, "bundle": 1, "radius": 23, "damage": 36, "desc": "An unlimited bolt of raw magic", "color": "db95ff", "infinite": true},
+    "fork": {"name": "Forked Flame", "school": "Fire", "family": "Fire", "level": 0, "price": 600, "bundle": 1, "radius": 58, "damage": 20, "desc": "Burn a slope or split into three at the peak", "color": "ff733a", "split": 3},
+    "wall": {"name": "Stone Wall", "school": "Earth", "family": "Spell", "level": 0, "price": 450, "bundle": 1, "radius": 35, "damage": 0, "desc": "Raise a ridge clear of nearby engines", "color": "efac63", "dirt": true},
+    "mirror": {"name": "Mirror Ward", "school": "Enchantments", "family": "Spell", "level": 0, "price": 800, "bundle": 1, "radius": 0, "damage": 0, "desc": "Spend a shot to reflect one incoming projectile", "color": "ffa7dc", "effect": "mirror"},
+    "frost": {"name": "Frost Nova", "school": "Ice", "family": "Spell", "level": 0, "price": 550, "bundle": 1, "radius": 106, "damage": 0, "desc": "Chill passing shots for 14 seconds", "color": "76eaff", "field": "frost"},
+    "ember": {"name": "Fireball", "school": "Fire", "family": "Spell", "level": 0, "price": 650, "bundle": 4, "radius": 34, "damage": 51, "desc": "A scorching blast with a shallow crater", "color": "ff733a"},
+    "breath": {"name": "Dragon Breath", "school": "Fire", "family": "Fire", "level": 1, "price": 1400, "bundle": 3, "radius": 100, "damage": 39, "desc": "Flames pour downhill into hollows", "color": "ff733a"},
+    "phoenix": {"name": "Phoenix", "school": "Fire", "family": "Spell", "level": 2, "price": 2400, "bundle": 2, "radius": 31, "damage": 42, "desc": "Rekindles on two successive bounces", "color": "ff733a", "bounces": 2},
+    "meteor": {"name": "Meteor Shower", "school": "Fire", "family": "Spell", "level": 4, "price": 6500, "bundle": 1, "radius": 46, "damage": 65, "desc": "Staggered blasts along the impact ridge", "color": "ff733a", "effect": "shower"},
+    "lance": {"name": "Ice Lance", "school": "Ice", "family": "Spell", "level": 1, "price": 900, "bundle": 3, "radius": 28, "damage": 60, "desc": "Pierce the ground with a single ice shard", "color": "76eaff", "hogs": 1},
+    "hail": {"name": "Hailstorm", "school": "Ice", "family": "Spell", "level": 2, "price": 1700, "bundle": 2, "radius": 24, "damage": 40, "desc": "Scatter five sharp shards at the peak", "color": "76eaff", "split": 5},
+    "glacier": {"name": "Glacier", "school": "Ice", "family": "Spell", "level": 3, "price": 3000, "bundle": 2, "radius": 65, "damage": 0, "desc": "Build a wide barrier and chill the air", "color": "76eaff", "dirt": true, "field": "frost"},
+    "spark": {"name": "Spark", "school": "Lightning", "family": "Spell", "level": 0, "price": 600, "bundle": 3, "radius": 21, "damage": 48, "desc": "Strike a second nearby enemy", "color": "ffe762", "chain": 1},
+    "chain": {"name": "Chain Lightning", "school": "Lightning", "family": "Spell", "level": 2, "price": 2400, "bundle": 2, "radius": 38, "damage": 56, "desc": "Arc to three nearby enemies", "color": "ffe762", "chain": 3},
+    "storm": {"name": "Stormcaller", "school": "Lightning", "family": "Spell", "level": 3, "price": 3900, "bundle": 1, "radius": 66, "damage": 65, "desc": "Call lightning down on nearby engines", "color": "ffe762", "effect": "storm"},
+    "ray": {"name": "Sun Lance", "school": "Lightning", "family": "Energy", "level": 4, "price": 4800, "bundle": 2, "radius": 10, "damage": 72, "desc": "Cut a straight beam powered by crystals", "color": "ffe762"},
+    "rock": {"name": "Boulder", "school": "Earth", "family": "Rollers", "level": 0, "price": 650, "bundle": 3, "radius": 38, "damage": 46, "desc": "Roll downhill until the boulder stops", "color": "efac63"},
+    "worm": {"name": "Earthworm", "school": "Earth", "family": "Spell", "level": 1, "price": 1200, "bundle": 3, "radius": 22, "damage": 0, "desc": "Carve a tunnel along the impact angle", "color": "efac63", "digger": 156},
+    "rift": {"name": "Rift", "school": "Earth", "family": "Spell", "level": 2, "price": 2100, "bundle": 2, "radius": 38, "damage": 54, "desc": "Branch into three burrowing shards", "color": "efac63", "hogs": 3},
+    "quake": {"name": "Earthquake", "school": "Earth", "family": "Spell", "level": 3, "price": 3400, "bundle": 1, "radius": 80, "damage": 48, "desc": "Collapse overhangs and tear up a ridge", "color": "efac63", "effect": "quake"},
+    "gale": {"name": "Gust", "school": "Air", "family": "Spell", "level": 0, "price": 500, "bundle": 2, "radius": 94, "damage": 0, "desc": "Push passing shots to the right for 14s", "color": "87efc9", "field": "east"},
+    "squall": {"name": "Squall", "school": "Air", "family": "Spell", "level": 0, "price": 500, "bundle": 2, "radius": 94, "damage": 0, "desc": "Push passing shots to the left for 14s", "color": "87efc9", "field": "west"},
+    "updraft": {"name": "Updraft", "school": "Air", "family": "Spell", "level": 1, "price": 1300, "bundle": 2, "radius": 114, "damage": 0, "desc": "Lift shots crossing the vortex for 14s", "color": "87efc9", "field": "lift"},
+    "tempest": {"name": "Tempest", "school": "Air", "family": "Spell", "level": 3, "price": 3100, "bundle": 1, "radius": 50, "damage": 58, "desc": "Blast the ground and leave an updraft", "color": "87efc9", "field": "lift"},
+    "leech": {"name": "Soul Drain", "school": "Necromancy", "family": "Spell", "level": 1, "price": 1500, "bundle": 2, "radius": 38, "damage": 38, "desc": "Heal for half the health stolen", "color": "a4ef5e", "drain": true},
+    "bones": {"name": "Bone Barrage", "school": "Necromancy", "family": "Spell", "level": 2, "price": 2100, "bundle": 2, "radius": 32, "damage": 43, "desc": "Split into three life-stealing bones", "color": "a4ef5e", "split": 3, "drain": true},
+    "plague": {"name": "Blight", "school": "Necromancy", "family": "Spell", "level": 3, "price": 2800, "bundle": 2, "radius": 62, "damage": 46, "desc": "Drain a crowd in a wide burst", "color": "a4ef5e", "drain": true},
+    "reap": {"name": "Reaping", "school": "Necromancy", "family": "Spell", "level": 4, "price": 5800, "bundle": 1, "radius": 55, "damage": 80, "desc": "Drain life and strike two more enemies", "color": "a4ef5e", "chain": 2, "drain": true},
+    "echo": {"name": "Echo Bolt", "school": "Arcane", "family": "Spell", "level": 1, "price": 1200, "bundle": 2, "radius": 29, "damage": 44, "desc": "Repeat the impact after a short delay", "color": "db95ff", "effect": "echo"},
+    "prism": {"name": "Prism", "school": "Arcane", "family": "Spell", "level": 2, "price": 2300, "bundle": 2, "radius": 27, "damage": 35, "desc": "Split into three bouncing bolts", "color": "db95ff", "split": 3, "bounces": 1},
+    "void": {"name": "Gravity Well", "school": "Arcane", "family": "Spell", "level": 4, "price": 4200, "bundle": 1, "radius": 68, "damage": 70, "desc": "Pull shots toward the impact for 14s", "color": "db95ff", "field": "well"},
+    "mend": {"name": "Mending", "school": "Enchantments", "family": "Spell", "level": 1, "price": 1350, "bundle": 2, "radius": 0, "damage": 0, "desc": "Spend a shot to repair 32 HP", "color": "ffa7dc", "effect": "mend"},
+    "unravel": {"name": "Dispel", "school": "Enchantments", "family": "Spell", "level": 2, "price": 1800, "bundle": 2, "radius": 46, "damage": 36, "desc": "Strip wards and fields near impact", "color": "ffa7dc", "effect": "dispel"}
+  },
+  "gear": {
+    "heat": {"name": "Hunter Rune", "family": "Guidance", "price": 2300, "bundle": 6, "level": 2, "desc": "Seek nearby engines", "strength": 0, "school": "Fire"},
+    "ballistic": {"name": "Seer Stone", "family": "Guidance", "price": 1800, "bundle": 2, "level": 2, "desc": "Calculate power for the chosen angle", "strength": 0, "school": "Arcane"},
+    "horizontal": {"name": "Gale Rune", "family": "Guidance", "price": 1900, "bundle": 5, "level": 1, "desc": "Turn sideways at target height", "strength": 0, "school": "Air"},
+    "vertical": {"name": "Sky Hammer", "family": "Guidance", "price": 2200, "bundle": 5, "level": 1, "desc": "Turn downward above the target", "strength": 0, "school": "Earth"},
+    "lazy": {"name": "True Sight", "family": "Guidance", "price": 3100, "bundle": 2, "level": 3, "desc": "Track the chosen engine", "strength": 0, "school": "Lightning"},
+    "parachute": {"name": "Featherfall", "family": "Supplies", "price": 1300, "bundle": 8, "level": 0, "desc": "Soften landings after a fall", "strength": 0, "school": "Air"},
+    "battery": {"name": "Life Crystal", "family": "Supplies", "price": 1600, "bundle": 10, "level": 1, "desc": "Repair 10 HP or power a Sun Lance", "strength": 0, "school": "Enchantments"},
+    "mag": {"name": "Wind Aegis", "family": "Shields", "price": 1600, "bundle": 2, "level": 1, "desc": "Lift incoming projectiles", "strength": 45, "school": "Air"},
+    "shield": {"name": "Ice Guard", "family": "Shields", "price": 2600, "bundle": 3, "level": 2, "desc": "Absorb 80 damage", "strength": 80, "school": "Ice"},
+    "force": {"name": "Prism Guard", "family": "Shields", "price": 3600, "bundle": 1, "level": 3, "desc": "Reflect incoming projectiles", "strength": 110, "school": "Arcane"},
+    "heavy": {"name": "Granite Mail", "family": "Shields", "price": 4000, "bundle": 2, "level": 4, "desc": "Absorb 155 damage", "strength": 155, "school": "Earth"},
+    "supermag": {"name": "Wraith Veil", "family": "Shields", "price": 5200, "bundle": 2, "level": 4, "desc": "Lift and reflect shots, block Sun Lance", "strength": 185, "school": "Necromancy"},
+    "autodefense": {"name": "Ward Ritual", "family": "Supplies", "price": 500, "bundle": 1, "level": 1, "desc": "Prepare defenses at the merchant", "strength": 0, "school": "Enchantments"},
+    "fuel": {"name": "Wind Charm", "family": "Supplies", "price": 1200, "bundle": 100, "level": 1, "desc": "Move the siege engine up to 100 steps", "strength": 0, "school": "Air"},
+    "trigger": {"name": "Impact Rune", "family": "Supplies", "price": 900, "bundle": 25, "level": 3, "desc": "Detonate on first ground contact", "strength": 0, "school": "Fire"}
+  }
+}

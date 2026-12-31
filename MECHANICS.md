@@ -1,5 +1,28 @@
 # Heavy Ordnance mechanics
 
+## Campaign eras
+
+The Godot game selects one era before creating the players or opening the shop. `eras.gd` registers Modern from `tables.json` and Fantasy from `fantasy.json`. Each definition supplies the basic weapon, destruction blast, starting allowance, shop labels, unit, scenery and bot purchase lists. Keep item IDs stable in saves. A new built-in era can share existing behaviors or add effects to `world.gd`. Update the packaging copy lists and export filters for new data files.
+
+**Inventory.** The player's bag contains total usable stock. The free cast count is a subset. Subtract it to find paid stock. At round start replace the free subset with the starting allowance. Loading a merchant save or receiving a network snapshot does not refill anything. For example, use three out of two free and two purchased Forked Flames and one purchased cast remains. The next round starts with three. Only paid stock has the usual 80% resale value in Greedy.
+
+**Catalog.** The merchant groups 33 spells and 15 items by school. Magic level reuses the arms limit. Family still controls the physical behavior of a projectile or equipment slot. The complete names, descriptions, prices, charges and levels are in [the Fantasy catalog](fantasy.json).
+
+| School | Examples and tactics |
+| --- | --- |
+| Fire | Forked Flame splits at the peak. Aim below it for a single pool. Meteor Shower staggers impacts along the ridge. |
+| Ice | Frost Nova slows shots. Glacier pairs that effect with raised terrain. Ice Lance burrows through cover. |
+| Earth | Stone Wall tapers near engines. Shoot over it or break through with Earthworm. Earthquake collapses suspended ground. |
+| Lightning | Chain Lightning jumps to nearby opponents. Keep engines apart. Sun Lance uses Life Crystals for extra reach. |
+| Air | Gust, Squall and Updraft bend shots from either side. Use an opposing field or aim around them. |
+| Necromancy | Soul Drain and Bone Barrage restore half the enemy health lost to the blast, rounded down. Shields reduce the benefit. |
+| Arcane | Echo Bolt repeats an impact. Gravity Well pulls passing shots inward. |
+| Enchantments | Mirror Ward reflects one approaching projectile. Use a cheap bolt to clear it. Dispel strips nearby fields and magical shields. |
+
+**Timing.** Fields last 14 seconds of flight time in sequential and volley battles, or 14 seconds of active play in simultaneous battles. They clear at round start. Mirror Ward and Mending take a firing action and have a 0.7 second recovery in simultaneous play. A ward stops only one fragment even if several arrive together. Shield equipment loses at least 16 charge per direct spell impact, capped by remaining charge. A wall cannot undo an impact already resolved in the same volley.
+
+**MG Connect.** Protocol 2 applies to both eras. The host validates the catalog, picks the scenery and resolves shots at 120 Hz. Clients receive the active fields, ward status and inventory with the host snapshot. A returning player inherits the state left by the bot. Earlier clients require an update. The separate custom WebSocket route stays on Modern.
+
 ## Evidence and function locations
 
 The shipped browser game is JavaScript in `dist/index.html` (SHA-256 `3c33084108263e6f78cc9fe7926a5f0bdafd366bb55fac92455bf02f866a44da`). Each cited module was matched verbatim inside that file after trimming outer whitespace. Locations below use one-based source and bundle lines. Native string, function and pseudocode requests returned `not_supported` for this script. There are no persistent native addresses to cite.

@@ -121,6 +121,7 @@ func publish_room(reset=false):
 func update_rules(changes):
 	if not changes is Dictionary:return
 	for k in changes:
+		if not (k is String or k is StringName):continue
 		var v=changes[k]
 		if k=="turnTime":
 			if v in [0,15,30,45,60,90]:rules.turnTime=int(v)
@@ -321,12 +322,12 @@ func tick():
 # Use the same snapshot fields as the existing custom-server renderer.
 func frame(full=false):
 	var state={t="snap",round=number,phase=phase,theme=sky,turn=turn,wind=wind,wall=wall,betrayal=betrayed,
-		marketPrices=market,ts=Time.get_ticks_msec(),deadlines=deadlines,turnEnds=deadlines.get(str(turn)),
+		fields=fields,marketPrices=market,ts=Time.get_ticks_msec(),deadlines=deadlines,turnEnds=deadlines.get(str(turn)),
 		tanks=[],proj=[],marks=[],blasts=[],ev=events}
 	if not full:events=[]
 	for t in tanks:
 		state.tanks.append({id=t.id,x=t.x,y=t.y,a=t.a,p=t.p,w=t.weapon,h=t.health,sh=t.shield,alive=t.alive,
-			falling=t.fall,chute=t.chute,score=t.score,money=t.money,kills=t.kills,wins=t.wins,inv=t.bag,items={},
+			falling=t.fall,chute=t.chute,score=t.score,money=t.money,kills=t.kills,wins=t.wins,inv=t.bag,items={},freeCasts=t.free_casts,mirror=t.get("mirror",false),
 			team=t.team,committed=t.locked,busy=not eligible(t),serial=t.serial,shieldType=t.kind,energy=t.energy,
 			threshold=t.threshold,parachuteOn=t.chute_on,guidance=t.guide,contact=t.contact,targetId=t.target,
 			defense=t.auto_shield,auto=t.type=="ai",voice=t.voice,speech=t.get("speech","")})

@@ -16,6 +16,7 @@ signal dealer
 signal hud_change
 
 func defaults():
+	db.RULES.era={label="Era",choices=eras.keys()}
 	for k in db.RULES:
 		var d=db.RULES[k]
 		rules[k]=d.value if d.has("value") else d.choices[0]
@@ -29,6 +30,7 @@ func add_player():
 	players.append({name="You" if i==0 else db.DEFAULT_NAMES[i],color=colors[0].hex,type="human" if not i else "ai",difficulty=["medium","easy","medium","hard"][min(i,3)],team=i%2})
 
 func begin(roster):
+	select_era()
 	speed=1
 	number=0
 	market={}
@@ -36,7 +38,8 @@ func begin(roster):
 	tanks=[]
 	for player in roster:
 		var t=player.duplicate()
-		t.merge({id=tanks.size(),score=0,kills=0,wins=0,money=rules.startingCash,bag={baby=999999},auto_shield="",threshold=5,chute_on=true,alive=true,x=0,y=0,a=60,p=500,weapon="baby",shield=0,health=100,voice=0,fall=false,chute=false,rp=0,plan=null,serial=0,busy=false,locked=false,guide="",target=null,kind="",energy=1,contact=false})
+		t.merge({id=tanks.size(),score=0,kills=0,wins=0,money=rules.startingCash,bag={},free_casts={},auto_shield="",threshold=5,chute_on=true,alive=true,x=0,y=0,a=60,p=500,weapon=era.basic,shield=0,health=100,voice=0,fall=false,chute=false,rp=0,plan=null,serial=0,busy=false,locked=false,guide="",target=null,kind="",energy=1,contact=false})
+		t.bag[era.basic]=999999
 		t.persona=db.PERSONAS.pick_random() if t.get("difficulty")=="unknown" else t.get("difficulty")
 		tanks.append(t)
 	humans=tanks.filter(func(t):return t.type=="human")
@@ -49,7 +52,7 @@ func quantity(id):
 	return 100 if id=="fuel" else catalog[id].bundle
 
 func available(id):
-	if id=="baby" or catalog[id].level>rules.arms:return false
+	if id==era.basic or not catalog.has(id) or catalog[id].level>rules.arms:return false
 	if (id=="trigger" and rules.tunneling=="off") or (id=="disrupter" and not rules.suspend):return false
 	return rules.format!="simultaneous" or (catalog[id].family!="Guidance" and not id in ["trigger","fuel"])
 
@@ -67,7 +70,7 @@ func trade(t,id,buy):
 	var qty=quantity(id)
 	var own=t.bag.get(id,0)
 	if buy and (price(id)>t.money or (id=="autodefense" and own)):return
-	if not buy and own<qty:return
+	if not buy and paid(t,id)<qty:return
 	cash(t,-price(id) if buy else floor(price(id)*.8))
 	t.bag[id]=own+(qty if buy else -qty)
 	demand[id]=demand.get(id,0)+(1 if buy else -1)
@@ -76,7 +79,7 @@ func trade(t,id,buy):
 func worth(t):
 	var v=t.money
 	for id in t.bag:
-		if id!="baby" and catalog.has(id):v+=floor(t.bag[id]*price(id)*.8/quantity(id))
+		if id!=era.basic and catalog.has(id):v+=floor(paid(t,id)*price(id)*.8/quantity(id))
 	return v
 
 func ranks():
@@ -92,8 +95,13 @@ func shop():
 	if rules.computersBuy=="on":
 		for t in tanks:
 			if t.type=="human":continue
-			var pref={"easy":["missile","fuel","leapfrog"],"hard":["shield","fuel","mirv","battery"],"expert":["supermag","fuel","nuke","battery"]}.get(t.difficulty,["fuel","missile","babynuke"])
-			for id in pref+[["roller","napalm"],["sandhog","funky"],["laser","battery"]].pick_random()+["parachute","missile"]:trade(t,id,true)
+			var pref=era.preferences.get(t.difficulty,era.preferences.normal)
+			for id in pref+era.extras.pick_random()+era.supplies:trade(t,id,true)
+			if era.unit=="siege" and rules.format=="simultaneous" and t.bag.get("autodefense",0):
+				for id in ["force","shield","mag"]:
+					if t.bag.get(id,0):
+						equip(t,"shield",id)
+						break
 	if humans.is_empty() or (number==0 and rules.startingCash==0):start_round()
 	else:dealer.emit()
 
@@ -139,7 +147,8 @@ func start_round():
 	hazard=["clear","lightning","meteors"].pick_random() if rules.environment=="random" else rules.environment
 	wall=db.RULES.walls.choices.slice(0,6).pick_random() if rules.walls in ["random","erratic"] else rules.walls
 	terrain(rules.terrain)
-	sky=randi_range(0,4)
+	sky=randi_range(0,era.themes.size()-1)
+	fields.clear()
 	wind=0 if rules.windMode=="none" else roundi(randf_range(-10,10))
 	var places=range(tanks.size())
 	places.shuffle()
@@ -150,7 +159,8 @@ func start_round():
 		var h=0.
 		for i in range(x-16,x+17):h+=ground[i]/33.
 		for i in range(x-26,x+27):ground[i]=lerp(h,float(ground[i]),max(0.,(abs(x-i)-16)/11.))
-		t.merge({x=x,y=h,health=100,shield=0,kind="",alive=true,fall=false,chute=false,weapon="baby",rp=0,a=55. if x<768 else 125.,p=500.,energy=1,target=null,impact=null,locked=false,contact=false,guide="",plan=null,timer=0.,attacker=-1,focus=1.,enemy=-1,voice=0.,walk=0,walked=false,bracket=null},true)
+		refill(t)
+		t.merge({x=x,y=h,mirror=false,recovery=0.,health=100,shield=0,kind="",alive=true,fall=false,chute=false,weapon=era.basic,rp=0,a=55. if x<768 else 125.,p=500.,energy=1,target=null,impact=null,locked=false,contact=false,guide="",plan=null,timer=0.,attacker=-1,focus=1.,enemy=-1,voice=0.,walk=0,walked=false,bracket=null},true)
 		if t.bag.get("autodefense",0) and t.bag.get(t.auto_shield,0):equip(t,"shield",t.auto_shield)
 	order=[]
 	next(true)
@@ -176,7 +186,7 @@ func next(open=false):
 	for t in tanks:
 		t.locked=false
 		t.walked=false
-		if not t.bag.get(t.weapon,0):t.weapon="baby"
+		if not t.bag.get(t.weapon,0):t.weapon=era.basic
 	phase="aim"
 	sound.emit("turn",1)
 
@@ -209,7 +219,7 @@ func eligible(t):
 	if phase!="aim" or not t.alive or t.locked or t.fall:return false
 	if online:return t.id==mine and not t.busy and (rules.format!="sequential" or turn==mine)
 	if rules.format!="simultaneous":return turn==t.id
-	return not shots.any(func(p):return p.src==t) and not pending.any(func(p):return p[3]==t)
+	return t.get("recovery",0)<=0 and not shots.any(func(p):return p.src==t) and not pending.any(func(p):return p[3]==t)
 
 func fire(t):
 	if not eligible(t) or (not online and rules.format=="simultaneous" and done()):return
@@ -273,6 +283,10 @@ func test_arc(t,u,a:float,power:float,style:String)->float:
 	for i in 1440:
 		vx=vx*drag+push
 		vy=vy*drag+grav
+		if not fields.is_empty():
+			var velocity=field_velocity(Vector2(x,y),Vector2(vx,vy),i*D)
+			vx=velocity.x
+			vy=velocity.y
 		var last_x=x
 		var last_y=y
 		x+=vx*D
@@ -457,7 +471,7 @@ func bot(t):
 		t.enemy=u.id
 		var spread=t.focus*(.04 if ai in ["cyborg","spoiler"] else 1)
 		t.plan=Vector3(clamp(sol.x+randfn(0,1)*profile.aimErr*spread,0,180),clamp(sol.y*(1+randfn(0,1)*profile.powErr*spread),50,1000),profile.think*randf_range(.7,1.3))
-		t.weapon="baby"
+		t.weapon=era.basic
 		var owned=guns.keys().filter(func(k):return guns[k].damage and t.bag.get(k,0)>0)
 		var safe=owned.filter(func(k):return abs(t.x-u.x)>guns[k].radius+30)
 		if t.difficulty=="easy":
@@ -476,8 +490,9 @@ func bot(t):
 					best=value
 					t.weapon=id
 			if sol.z>25 and t.bag.get("babynuke",0) and abs(t.x-u.x)>120:t.weapon="babynuke"
+		if era.unit=="siege":siege_tactics(t,u,sol)
 		if solid(Vector2(t.x,t.y-13)):
-			for id in ["riotblast","riotcharge","digger"]:
+			for id in era.excavate:
 				if t.bag.get(id,0):
 					t.weapon=id
 					break
@@ -486,9 +501,30 @@ func bot(t):
 	t.p=move_toward(t.p,t.plan.y,500*D)
 	if t.timer>=t.plan.z and abs(t.a-t.plan.x)<.01 and abs(t.p-t.plan.y)<.5:fire(t)
 
+func siege_tactics(t,u,sol):
+	if u.shield and t.bag.get("unravel",0) and not u.mirror:
+		t.weapon="unravel"
+	elif t.health<48 and t.bag.get("mend",0):
+		t.weapon="mend"
+	elif not t.mirror and t.bag.get("mirror",0) and (t.health<65 or sol.z>50):
+		t.weapon="mirror"
+	elif t.health<55 and t.bag.get("wall",0) and abs(t.x-u.x)>190:
+		t.weapon="wall"
+		t.plan.x=62 if t.x<u.x else 118
+		t.plan.y=clamp(sqrt(rules.gravity*4*78)/.9,80,650)
+	elif not fields.size() and sol.z>30 and t.bag.get("frost",0):
+		t.weapon="frost"
+	elif u.mirror:
+		t.weapon=era.basic
+
 func step():
 	if not phase in ["aim","flight","settle"]:return
 	var sim=rules.format=="simultaneous"
+	if sim or phase=="flight":
+		for f in fields:f.life-=D
+		while fields.size() and fields[0].life<=0:fields.pop_front()
+	if sim:
+		for t in tanks:t.recovery=maxf(0,t.recovery-D)
 	clock+=D
 	for t in tanks:t.voice-=D
 	for b in blasts:b.t+=D
@@ -507,7 +543,7 @@ func step():
 		var at=Vector2(x,height(x))
 		mark([Vector2(x+(-100 if meteor else 12),0),Vector2(x-8,at.y/2),at],"ff9966" if meteor else "bbddff",.6)
 		if rules.hostile=="on":
-			blast(at,"missile" if meteor else "baby",null)
+			blast(at,era.explosion if meteor else era.basic,null)
 			if phase=="aim" and not sim:
 				resume=true
 				phase="settle"
