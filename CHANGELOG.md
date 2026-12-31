@@ -1,3 +1,9 @@
+## v0.3.0 (2026-12-26)
+
+### Feat
+
+- publish signed MG Launcher packages after game releases
+
 ## v0.2.1 (2026-12-21)
 
 ### Refactor

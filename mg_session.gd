@@ -70,7 +70,7 @@ func _received(id,data):
 		if data.t=="welcome" and not waiting.has(id):return
 		if waiting.has(id):
 			if data.t!="welcome" or data.get("protocol")!=Link.PROTOCOL or not data.get("token") is String or not data.get("id") is float:
-				finish("Incompatible host.")
+				finish("Incompatible multiplayer versions. Update the older game.")
 				return
 			waiting.erase(id)
 		_deliver(data)

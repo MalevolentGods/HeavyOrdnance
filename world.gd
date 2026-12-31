@@ -1,9 +1,13 @@
 extends Node2D
 var db=JSON.parse_string(FileAccess.get_file_as_string("res://tables.json"))
-var guns=db.WEAPONS
-var gear=db.ITEMS
+var eras=preload("res://eras.gd").definitions(db)
+var era=eras.Modern
+var guns=era.guns
+var gear=era.gear
 var catalog=guns.merged(gear)
 var rules={}
+var fields=[]
+
 var tanks=[]
 var ground=PackedFloat32Array()
 var gaps={}
@@ -31,6 +35,31 @@ var rng=RandomNumberGenerator.new()
 signal sound(kind,amount)
 signal finished
 const D=1.0/120
+
+func select_era():
+	var key=rules.get("era","Modern")
+	era=eras.get(key,eras.Modern)
+	guns=era.guns
+	gear=era.gear
+	catalog=guns.merged(gear)
+	# A new merchant can open before the first terrain is generated.
+	sky=0
+	shots.clear()
+	blasts.clear()
+	pending.clear()
+	marks.clear()
+	fields.clear()
+
+# bag stores usable stock. free_casts is the renewable subset and never
+# contributes to a sale or to wealth. Missing on pre-era Modern saves.
+func paid(t,id):
+	return t.bag.get(id,0)-t.get("free_casts",{}).get(id,0)
+
+func refill(t):
+	for id in era.starter:
+		t.bag[id]=paid(t,id)+era.starter[id]
+		t.free_casts[id]=era.starter[id]
+
 func terrain(style):
 	gaps.clear()
 	ground.resize(1536)
@@ -129,7 +158,10 @@ func pool(p):
 		var heat=0
 		for x in range(max(0,int(t.x)-19),min(1536,int(t.x)+20)):
 			if t.y>=water[x]-16 and t.y<=ground[x]+22:heat+=ground[x]-water[x]
-		if heat:damage(t,min(w.damage*2,ceil(heat/5.0)),p.src)
+		if heat:
+			var cap=w.damage*2
+			if w.has("school") and p.child:cap=w.damage
+			damage(t,min(cap,ceil(heat/5.0)),p.src)
 	for x in 1536:
 		if water[x]!=ground[x]:mark([Vector2(x,water[x]),Vector2(x,ground[x])],"ff782d",1.4)
 
@@ -162,27 +194,109 @@ func damage(t,n,src):
 			src.kills+=1
 			award(src,200 if rules.scoring=="basic" else 100)
 		elif src:award(src,-100)
-		pending.append([.35,pos(t)+Vector2(0,3),"missile",src,.9,2.0])
+		pending.append([.35,pos(t)+Vector2(0,3),era.explosion,src,.9,2.0])
 		talk(t,true)
 
 func talk(t,dead=false):
 	if rules.taunts=="off" or (rules.taunts=="computers" and t.type=="human") or randf()*100>rules.talkChance:return
 	t.speech=["That was my good tread.","Keep the change.","I liked that hill."].pick_random() if dead else ["Mind the paintwork.","I measured this one.","A little more elevation…"].pick_random()
+	if era.unit=="siege":
+		t.speech=["My best crystal!","Ashes to ashes.","The wards have fallen."].pick_random() if dead else ["Mind the runes.","By spark and stone!","Watch the skies."].pick_random()
 	t.voice=1.5
 
-func area(at,r,power,src,spare=false):
+func area(at,r,power,src,spare=false,drain=false):
 	for t in live():
 		if spare and t==src:continue
 		var d=max(0,pos(t).distance_to(at)-8)
-		if d<r:damage(t,round(power*pow(1-d/r,.75)),src)
+		if d>=r:continue
+		var before=t.health
+		damage(t,round(power*pow(1-d/r,.75)),src)
+		if drain and src and src.alive and src!=t and not allied(src,t):
+			src.health=min(100,src.health+floor((before-t.health)*.5))
 
 func blast(at,id,src,k=1.0,hang=false,radius_multiplier=1.0):
 	var w=guns[id]
 	var r=w.radius*k*radius_multiplier
-	disc(at,r,hang,w.has("dirt"))
-	blasts.append({pos=at,r=r,t=0.0,dur=1.6 if w.has("nuke") else (.6 if w.has("dirt") else .8),color=db.TEAM_COLORS.pick_random().hex if id=="funky" else ("d8a479" if w.has("dirt") else "ff8138")})
+	if w.has("school") and w.has("dirt"):
+		raise_wall(at,r)
+	else:disc(at,r,hang,w.has("dirt"))
+	blasts.append({pos=at,r=r,t=0.0,dur=1.6 if w.has("nuke") else (.6 if w.has("dirt") else .8),color=db.TEAM_COLORS.pick_random().hex if id=="funky" else w.get("color","d8a479" if w.has("dirt") else "ff8138")})
 	sound.emit("dirt" if w.has("dirt") else "explode",r)
-	if w.damage:area(at,r,w.damage*k,src)
+	if w.damage:area(at,r,w.damage*k,src,false,w.get("drain",false))
+
+# A wall is connected to the surface and tapers near occupied columns.
+func raise_wall(at,r):
+	var engines=live()
+	var center=clampf(at.x,0,1535)
+	for x in range(maxi(0,int(center-r)),mini(1536,int(center+r)+1)):
+		var h=1.85*sqrt(maxf(0,r*r-(x-center)**2))
+		for u in engines:h=minf(h,maxf(0,absf(u.x-x)-22)*3)
+		ground[x]=maxf(8,ground[x]-h)
+
+# Also used by bot trajectory search. Field time advances in flight or live play.
+func field_velocity(point:Vector2,v:Vector2,after:float=0.)->Vector2:
+	for f in fields:
+		if f.life<=after:continue
+		var delta=Vector2(f.x,f.y)-point
+		if delta.length_squared()>f.r*f.r:continue
+		match f.kind:
+			"frost":v*=.989
+			"east":v.x+=850*D
+			"west":v.x-=850*D
+			"lift":v.y-=1150*D
+			"well":v+=delta.normalized()*1700*D
+	return v
+
+func spell_impact(p,w):
+	var at=p.pos
+	var effect=w.get("effect","")
+	if effect=="dispel":
+		fields=fields.filter(func(f):return at.distance_to(Vector2(f.x,f.y))>f.r+64)
+		for u in live():
+			if pos(u).distance_to(at)<90:
+				u.mirror=false
+				u.shield=0
+	elif effect=="quake":
+		collapse()
+		for offset in range(-120,121,40):
+			var x=clampi(int(at.x)+offset,0,1535)
+			disc(Vector2(x,ground[x]),25)
+	elif effect=="echo":pending.append([.55,at,p.id,p.src,.9,1.])
+	elif effect=="shower":
+		var delay=.1
+		for i in [-2,2,-1,1]:
+			var x=clampi(int(at.x)+i*52,0,1535)
+			var dest=Vector2(x,ground[x])
+			mark([dest-Vector2(125,600),dest],w.color,.75)
+			pending.append([delay,dest,p.id,p.src,.92,1.])
+			delay+=.12
+	if w.has("field"):
+		var r=w.radius if not w.damage and not w.has("dirt") else 125
+		fields.append({x=at.x,y=at.y-35,r=r,kind=w.field,life=14.,color=w.color})
+		if not w.damage and not w.has("dirt"):return
+	blast(at,p.id,p.src,1.,p.hang)
+	if effect=="storm":
+		for u in live():
+			if pos(u).distance_to(at)>180:continue
+			mark([pos(u),pos(u)-Vector2(24,84),Vector2(u.x,40)],w.color,.55)
+			damage(u,32,p.src)
+	if w.has("chain"):
+		var struck=[]
+		for hop in int(w.chain):
+			var nearest=null
+			var distance=170.
+			for u in live():
+				if u==p.src or allied(p.src,u) or u.id in struck:continue
+				var d=at.distance_to(pos(u))
+				if d<distance:
+					distance=d
+					nearest=u
+			if nearest==null:break
+			struck.append(nearest.id)
+			var target=pos(nearest)
+			mark([at,at.lerp(target,.5)+Vector2(0,-22),target],w.color,.7)
+			damage(nearest,round(w.damage*.45),p.src)
+			at=target
 
 func mark(points,tint,life):
 	marks.append({points=PackedVector2Array(points),color=tint,life=life})
@@ -216,17 +330,26 @@ func shot(t,a,power):
 	return {src=t,pos=Vector2(t.x,t.y-13)+v*23,v=v*power*.9,id=t.weapon,age=0.0,wall=wall,hang=false,contact=false,rolling=false,dig=0,child=false,hops=0,trail=[],guide="",straight=false,goal=null,bank=false,depth=-1.0}
 
 func launch(t):
-	if t.bag.get(t.weapon,0)<=0:t.weapon="baby"
+	if t.bag.get(t.weapon,0)<=0:t.weapon=era.basic
 	var id=t.weapon
-	if id!="baby":t.bag[id]-=1
+	if id!=era.basic:
+		t.bag[id]-=1
+		if t.get("free_casts",{}).get(id,0)>0:t.free_casts[id]-=1
 	t.plan=null
 	t.timer=0
 	if rules.walls=="erratic":wall=db.RULES.walls.choices.slice(0,6).pick_random()
 	var p=shot(t,t.a,t.p)
 	var w=guns[id]
+	if w.has("school") and not t.bag[id]:t.weapon=era.basic
 	talk(t)
 	sound.emit("fire",1)
-	if t.guide and t.bag.get(t.guide,0)>0 and not w.has("split") and not w.has("wedge") and id!="plasma":
+	if w.get("effect","") in ["mirror","mend"]:
+		if w.effect=="mirror":t.mirror=true
+		else:t.health=min(100,t.health+32)
+		t.recovery=.7
+		blasts.append({pos=pos(t),r=31,t=0.,dur=.65,color=w.color})
+		return
+	if t.guide and t.bag.get(t.guide,0)>0 and not w.has("split") and not w.has("wedge") and id!="plasma" and not (w.has("school") and w.family=="Energy"):
 		if t.target!=null:p.goal=tanks[t.target]
 		if t.guide=="heat" or (p.goal and p.goal.alive):
 			p.guide=t.guide
@@ -293,6 +416,7 @@ func advance(p):
 				elif p.guide in ["heat","lazy"]:p.v=delta.normalized()*speed
 				else:speed=0
 				if speed:p.straight=true
+		if not fields.is_empty():p.v=field_velocity(p.pos,p.v)
 		p.pos+=p.v*D
 	p.age+=D
 	var side=p.pos.x<0 or p.pos.x>=1536
@@ -316,6 +440,16 @@ func advance(p):
 		if not t.alive or (t==p.src and p.age<.3):continue
 		var dx=p.pos-pos(t)
 		var r=dx.length()
+		# Reserve a single reflection immediately, even in a simultaneous volley.
+		if t!=p.src and t.get("mirror",false) and r<=29 and dx.dot(p.v)<0:
+			t.mirror=false
+			p.v=p.v.bounce(dx.normalized())
+			p.pos=pos(t)+dx.normalized()*32
+			p.rolling=false
+			p.dig=0
+			p.guide=""
+			sound.emit("split",1)
+			return ""
 		if t!=p.src and t.shield and not p.dig:
 			if r<70 and t.kind in ["mag","supermag"]:p.v.y-=1200*D
 			if r<=27 and dx.dot(p.v)<0:
@@ -353,13 +487,18 @@ func impact(p,event):
 	if event!="dig":p.src.impact=at.x
 	if event=="shield":
 		var t=p.hit
+		if w.get("effect","")=="dispel":
+			spell_impact(p,w)
+			return
 		if t.kind in ["force","supermag"] or w.family=="Rollers":
 			var n=(at-pos(t)).normalized()
 			p.v=p.v.bounce(n)
 			p.pos=pos(t)+n*29
 			p.rolling=false
 			shots.append(p)
-		damage(t,min(4,t.shield),p.src)
+		# Magical shields spend charge in proportion to the spell they stop.
+		var cost=max(16,w.damage) if w.has("school") else 4
+		damage(t,min(cost,t.shield),p.src)
 	elif event=="dig":
 		disc(at,w.radius if w.has("digger") else 5,true)
 		p.dig-=p.v.length()*D
@@ -388,7 +527,9 @@ func impact(p,event):
 	elif p.id=="disrupter":collapse()
 	elif p.id=="funky":
 		for i in 6:pending.append([i*.14,at+Vector2(randf_range(-70,70),randf_range(-35,30)),p.id,p.src,.85,1.0])
-	elif not w.has("split") or p.child:
+	elif w.has("field") or w.has("chain") or w.has("effect"):
+		spell_impact(p,w)
+	elif not w.has("split") or p.child or w.has("school"):
 		blast(at,p.id,p.src,1+p.hops*.25,p.hang)
 		if p.hops<w.get("bounces",0) and event=="ground":
 			p.hops+=1

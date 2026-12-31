@@ -34,6 +34,7 @@ func _enter_tree():
 
 func _ready():
 	defaults()
+	if not suite and "--fantasy" in OS.get_cmdline_args()+OS.get_cmdline_user_args():rules.era="Fantasy"
 	art()
 	seed(187)
 	terrain("mountains")
@@ -65,6 +66,7 @@ func _ready():
 	if not (suite or stress or test_path or shot_path):mg_launch()
 	if suite:call_deferred("verify_all")
 	if stress:
+		seed(631)
 		for t in players:t.type="ai";t.difficulty="expert"
 		rules.rounds=4
 		rules.startingCash=50000
@@ -171,7 +173,7 @@ func input_step():
 			if online:send({t="move",d=-sign(d)})
 			elif not drive(t,-sign(d)):
 				moving=false
-				say("BLOCKED OR OUT OF FUEL")
+				say("BLOCKED OR OUT OF WIND" if era.unit=="siege" else "BLOCKED OR OUT OF FUEL")
 			elif phase=="settle":moving=false
 	else:
 		t.a=clamp(t.a+d*D*(8 if fine else 50),0,180)
@@ -197,7 +199,7 @@ func _physics_process(_dt):
 	if stress:
 		for i in 80:
 			if phase=="roundOver":
-				print("finished ",rules.format," ",number," turns ",count)
+				print("finished ",rules.format," ",number," turns ",count," survivors ",live().size())
 				if number==3:
 					get_tree().quit()
 					return
@@ -253,6 +255,7 @@ func test_run():
 		start_button.pressed.emit()
 		trade(tanks[0],"fuel",true)
 		start_round()
+		if era.unit=="siege":cycle(tanks[0],1)
 		start_x=tanks[0].x
 		press(KEY_F)
 		press(KEY_RIGHT)
@@ -267,25 +270,28 @@ func test_run():
 		press(KEY_DOWN,false)
 		aimed=tanks[0].p<500
 		press(KEY_SPACE)
-		fired=shots.size()==1
+		fired=shots.size()==1 and (era.unit!="siege" or (shots[0].id=="fork" and tanks[0].free_casts.fork==1))
 	if shots.size():flew=max(flew,shots[0].age)
 	if screen=="battle" and status_labels.size() and hud_drawn:
 		tested_hud=tested_hud or (
 			status_labels.name.text==tanks[turn].name and status_labels.hp.text.contains("HP")
-			and widgets.rows.size()==tanks.size() and status_labels.ammo.text.contains("ammo")
+			and widgets.rows.size()==tanks.size() and status_labels.ammo.text.contains("casts" if era.unit=="siege" else "ammo")
 			and status_labels.round.text.contains("Round") and status_labels.score.text.contains("pts"))
 	if ticks==460:
-		var steps=[{step="move",passed=traveled>0,detail="Moved %.1f pixels with purchased fuel"%traveled},{step="act",passed=aimed and fired and flew>.05,detail="Adjusted power and fired. Tracked %.2f seconds of flight"%flew},{step="hud",passed=tested_hud,detail="Checked HP, ammunition, round and points in battle labels"}]
+		var steps=[{step="move",passed=traveled>0,detail="Moved %.1f pixels using %s"%[traveled,gear.fuel.name]},{step="act",passed=aimed and fired and flew>.05,detail="Adjusted power and fired. Tracked %.2f seconds of flight"%flew},{step="hud",passed=tested_hud,detail="Checked HP, ammunition, round and points in battle labels"}]
 		var f=FileAccess.open(test_path,FileAccess.WRITE)
-		f.store_string(JSON.stringify({version=1,steps=steps}))
+		f.store_string(JSON.stringify({version=1,era=rules.era,steps=steps}))
 		f.close()
 		get_tree().quit(0 if steps.all(func(s):return s.passed) else 1)
 
 func verify_connect():
 	var host=Session.Room.new()
 	host.create("MG-1234-5678-9ABC-DEF0-1234","Host")
-	var ok=Session.Link.clean_code(host.invite)=="123456789ABCDEF01234" and Session.Link.clean_code("ABCD")==""
-	host.command("old",{t="hello",protocol=0,name="Old"})
+	var outdated=Session.new()
+	outdated.waiting["host"]=10000
+	outdated._received("host",{t="welcome",protocol=1,id=1.,token="test"})
+	var ok=outdated.closed and Session.Link.clean_code(host.invite)=="123456789ABCDEF01234" and Session.Link.clean_code("ABCD")==""
+	host.command("old",{t="hello",protocol=1,name="Old"})
 	ok=ok and not host.peers.has("old")
 	host.command("guest",{t="hello",protocol=Session.Link.PROTOCOL,name="Guest"})
 	var ticket=host.tickets.find_key(2)
@@ -322,11 +328,40 @@ func verify_connect():
 	print("MG Connect protocol, permissions, inventory, volley and reconnect ",ok)
 	return ok
 
+func verify_turn_order():
+	var sim=preload("res://campaign.gd").new()
+	sim.defaults()
+	sim.rules.merge({format="sequential",order="round-robin",startingCash=0,windMode="none"},true)
+	sim.begin(sim.players)
+	var ok=true
+	for round_index in 2:
+		if round_index:sim.start_round()
+		for i in 8:
+			if i:sim.next()
+			ok=ok and sim.turn==(round_index+i)%4
+	for mode in ["random","round-robin","winners-first","losers-first"]:
+		sim.rules.order=mode
+		sim.start_round()
+		# Eliminate the opener and a player still waiting in the queue.
+		sim.tanks[sim.turn].alive=false
+		sim.tanks[sim.order[1]].alive=false
+		for i in 20:
+			var previous=sim.turn
+			sim.tanks[previous].score=(-1 if mode=="losers-first" else 1)*(i+1)
+			sim.next()
+			ok=ok and sim.tanks[sim.turn].alive and sim.turn!=previous
+	sim.free()
+	print("Sequential turn order and two-player alternation ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
 	music_enabled=true
 	menu()
+	var era_ok=preload("res://era_checks.gd").run(self)
+	var order_ok=verify_turn_order()
+	seed(1488)
 	var connect_ok=verify_connect()
 	var music_ok=music.playing and music.stream.loop and music.stream.get_length()>0
 	var playback=music.get_stream_playback().get_instance_id()
@@ -445,4 +480,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

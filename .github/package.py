@@ -54,9 +54,10 @@ def package(work, tag):
     project = work / "project"
     project.mkdir()
     webrtc.install(project, work)
-    for pattern in ("*.gd", "*.gd.uid", "*.tscn", "*.mp3", "*.mp3.import", "tables.json", "project.godot"):
+    for pattern in ("*.gd", "*.gd.uid", "*.tscn", "*.mp3", "*.mp3.import", "tables.json", "fantasy.json", "project.godot"):
         for source in ROOT.glob(pattern):
             shutil.copy2(source, project)
+    shutil.copytree(ROOT / "scenery", project / "scenery")
     config = project / "project.godot"
     config.write_text(config.read_text().replace("[application]", f'[application]\nconfig/version="{tag[1:]}"'))
     presets = (ROOT / "export_presets.cfg").read_text()
