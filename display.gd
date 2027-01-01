@@ -258,6 +258,7 @@ func draw_tank(t):
 func _draw():
 	if screen in DEMO_SCREENS or screen in ["room","shop"]:return
 	landscape()
+	if screen=="score":return
 	if not tanks.size() or screen=="online":
 		bar(0,0,1536,864,"01020bc4")
 		return

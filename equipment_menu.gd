@@ -60,11 +60,6 @@ func thumbnail(parent,id,x,y):
 	img.texture=Dealer.stock_texture(atlas,fantasy,id,Rect2(288,162,58,36)) if id else null
 	return img
 
-func unit(parent,t,x,y):
-	var i=game.db.TEAM_COLORS.find_custom(func(c):return c.hex==t.color)
-	if i>=0:sprite(parent,Rect2(80*i,48 if fantasy else 0,80,48),x-6,y-5)
-	else:meter(parent,x+10,y+6,42,26,t.color)
-
 func build_header():
 	unit(content,player,433,30)
 	fit(strong(content,"",521,12,128,44,21),player.name,21)

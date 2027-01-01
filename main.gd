@@ -87,6 +87,9 @@ func _input(e):
 				keys[rebind]=k
 			key_menu()
 			return
+		if screen=="score":
+			if widgets.results.shortcut(k):get_viewport().set_input_as_handled()
+			return
 		if screen=="equipment":
 			if widgets.equipment.shortcut(k):get_viewport().set_input_as_handled()
 			return
@@ -721,6 +724,41 @@ func verify_equipment_menu():
 	print("Equipment confirmation, targeting, repairs, limits, both eras and return to battle ",ok)
 	return ok
 
+func verify_results():
+	var prior_rules=rules
+	rules=default_rules()
+	rules.startingCash=0
+	rules.rounds=5
+	var roster=players.slice(0,4,true)
+	roster[0].type="human"
+	var ok=true
+	for era_name in ["Modern","Fantasy"]:
+		rules.era=era_name
+		rules.teams="standard" if era_name=="Fantasy" else "none"
+		rules.scoring="greedy" if era_name=="Fantasy" else "standard"
+		begin(roster)
+		for i in tanks.size():
+			tanks[i].score=[100,100,75,25][i]
+			tanks[i].money=50000 if i==3 else 0
+			tanks[i].alive=i==1
+		score_menu()
+		var view=widgets.results
+		var ranks_shown=view.find_children("Rank","Label",true,false).map(func(l):return l.text)
+		if era_name=="Fantasy":
+			ok=ok and ranks_shown==["1","2","2","4"]
+			ok=ok and view.find_child("Commander",true,false).text==tanks[3].name
+		else:ok=ok and ranks_shown==["1","1","3","4"]
+		view.help_button.pressed.emit()
+		ok=ok and view.overlay!=null
+		press(KEY_ESCAPE)
+		ok=ok and not view.overlay and screen=="score"
+		view.primary.pressed.emit()
+		ok=ok and screen=="shop" and number==1
+	rules=prior_rules
+	menu()
+	print("Round results, ties, worth, ranking help and both merchants ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
@@ -733,6 +771,7 @@ func verify_all():
 	var dealer_ok=verify_dealer()
 	var hud_ok=verify_battle_hud()
 	var equipment_ok=verify_equipment_menu()
+	var results_ok=verify_results()
 	var era_ok=preload("res://era_checks.gd").run(self)
 	var order_ok=verify_turn_order()
 	seed(1488)
@@ -853,4 +892,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and results_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

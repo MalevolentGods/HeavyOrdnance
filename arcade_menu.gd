@@ -72,6 +72,11 @@ func sprite(parent,region,x,y,tint="ffffff",atlas=ART):
 	image.mouse_filter=MOUSE_FILTER_IGNORE
 	return image
 
+func unit(parent,t,x,y):
+	var i=game.db.TEAM_COLORS.find_custom(func(c):return c.hex==t.color)
+	if i>=0:sprite(parent,Rect2(80*i,48 if game.era.unit=="siege" else 0,80,48),x-6,y-5)
+	else:meter(parent,x+10,y+6,42,26,t.color)
+
 func fit(l,s,px):
 	if l.text==s:return
 	l.text=s

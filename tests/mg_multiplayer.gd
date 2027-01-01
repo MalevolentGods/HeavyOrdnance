@@ -185,7 +185,7 @@ func run():
 		await wait_for(func():return guest.screen=="score" and host.screen=="score" and guest.room.stage=="lobby","standings "+format)
 		check(guest.tanks[0].score==host.tanks[0].score and guest.ground==host.ground,"identical results and terrain")
 		check(guest.mg_leaders.size()==2 and guest.leaders.is_empty(),"separate scores")
-		for g in [host,guest]:g.return_lobby()
+		for g in [host,guest]:g.widgets.results.primary.pressed.emit()
 	await fantasy()
 	print("Transport bytes ",host.mg.link.bytes_sent," max queue ",host.mg.link.max_queue)
 	var invite=host.room.code
@@ -278,6 +278,8 @@ func fantasy():
 	check(guest.tanks[0].bag.frost==0 and guest.tanks[0].free_casts.frost==0,"rejoin does not refill")
 	# End the duel deterministically after exercising real casts and reconnect.
 	authority.damage(authority.tanks[1],100,authority.tanks[0])
+	await wait_for(func():return guest.screen=="score" and host.screen=="score","intermission results")
+	check(not guest.widgets.results.primary and not host.widgets.results.primary,"server controls intermission")
 	await wait_for(func():return guest.screen=="shop" and host.screen=="shop","second round merchant",14)
 	var before=host.tanks[0].money
 	check(host.widgets.dealer.sell.disabled and host.widgets.dealer.owned.text=="0","free casts excluded from sale")
@@ -292,7 +294,7 @@ func fantasy():
 	authority.damage(authority.tanks[0],100,authority.tanks[1])
 	await wait_for(func():return guest.screen=="score" and host.screen=="score" and guest.room.stage=="lobby","fantasy standings")
 	check(guest.worth(guest.tanks[0])==host.worth(host.tanks[0]),"matching fantasy wealth")
-	for g in [host,guest]:g.return_lobby()
+	for g in [host,guest]:g.widgets.results.primary.pressed.emit()
 	for format in ["volley","simultaneous"]:
 		host.send({t="settings",settings={rounds=1,format=format,arms=4,startingCash=50000}})
 		await wait_for(func():return guest.room.settings.format==format,"fantasy "+format)
@@ -312,6 +314,6 @@ func fantasy():
 		authority.damage(authority.tanks[1],100,authority.tanks[0])
 		await wait_for(func():return guest.screen=="score" and host.screen=="score" and guest.room.stage=="lobby","fantasy standings "+format)
 		check(host.ground==guest.ground and host.tanks[0].score==guest.tanks[0].score,"fantasy terrain and score match")
-		for g in [host,guest]:g.return_lobby()
+		for g in [host,guest]:g.widgets.results.primary.pressed.emit()
 	host.send({t="settings",settings={era="Modern",startingCash=50000,arms=4}})
 	await wait_for(func():return guest.room.settings.era=="Modern","change era after campaign")

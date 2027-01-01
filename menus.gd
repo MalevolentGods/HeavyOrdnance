@@ -357,7 +357,6 @@ func close_equipment():
 func score_menu():
 	change("score")
 	var final=number>=rules.rounds
-	var ranked=ranks()
 	if final and (not online or mg):
 		var records=mg_leaders if mg else leaders
 		for t in humans:
@@ -369,85 +368,10 @@ func score_menu():
 		records.sort_custom(func(a,b):return a.score>b.score if a.score!=b.score else a.kills>b.kills)
 		records.resize(min(10,records.size()))
 		write_save(MG_BOARD if mg else BOARD,records)
-	var greedy=rules.scoring=="greedy"
-	var teams={}
-	if rules.teams!="none":
-		for t in tanks:
-			teams[t.team]=teams.get(t.team,0)+(worth(t) if greedy else t.score)
-	var row_height=48 if ranked.size()<=8 else 40
-	var table_height=58+ranked.size()*row_height
-	var footer=154+table_height+24
-	if teams.size():footer+=54 if teams.size()<=5 else 92
-	var height=footer+90
-	var p=panel(ui,192,(864-height)/2,1152,height,"101018fa",20)
-	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	title(p,"CAMPAIGN RESULTS" if final else "ROUND COMPLETE",0,18,1152)
-	label(p,"ROUND %d OF %d"%[number,rules.rounds],36,108,225,32,23,GOLD,true)
-	var survivors=live()
-	var result="Round ended in a draw"
-	if not survivors.is_empty():
-		result=", ".join(survivors.map(func(t):return t.name))+" survived"
-	if body.get_string_size(result,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x>630:
-		result="%d commanders survived"%survivors.size()
-	label(p,result,261,108,630,32,20,WHITE,false,true)
-	label(p,"RANKED BY WORTH" if greedy else "RANKED BY SCORE",891,108,225,32,22,GOLD,true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	var table=panel(p,36,154,1080,table_height,"0b0b12ee",12)
-	score_table(table,ranked,row_height,greedy)
-	if teams.size():team_totals(p,154+table_height+12,teams,greedy)
-	if final and not online:button(p,"PLAY AGAIN",36,footer,300,60,func():begin(players),"blue")
-	if not final:
-		var next="Next up   ·   Round %d"%(number+1)
-		if online:next="Waiting for the "+era.merchant+"…"
-		elif humans.is_empty():next="Next round starts automatically"
-		label(p,next,36,footer,600,60,19,MUTED)
-	if not online and not final and humans.is_empty():
-		var panel_id=p.get_instance_id()
-		get_tree().create_timer(4).timeout.connect(func():
-			if screen=="score" and is_instance_id_valid(panel_id):shop())
-	if mg and final:
-		button(p,"RETURN TO LOBBY",720,footer,396,60,return_lobby,"fire")
-	elif not online or final:button(p,"MAIN MENU" if final else era.merchant.to_upper(),768,footer,348,60,menu if final else shop,"fire")
-
-func score_table(table,ranked,row_height,greedy):
-	var columns=[["SCORE",378,110],["KILLS",504,90],["WINS",610,82],["CASH",708,162],["WORTH",886,168]]
-	label(table,"RANK",18,9,60,32,21,GOLD,true,true)
-	label(table,"COMMANDER",110,9,252,32,21,GOLD,true)
-	for col in columns:
-		label(table,col[0],col[1],9,col[2],32,21,GOLD,true).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	var rank=0
-	var previous=[]
-	for i in ranked.size():
-		var t=ranked[i]
-		var value=worth(t)
-		var key=[value if greedy else 0,t.score,t.kills]
-		if key!=previous:rank=i+1
-		previous=key
-		var y=46+i*row_height
-		if rank==1 or i%2==0:
-			var stripe=panel(table,10,y,1060,row_height-2,"322714" if rank==1 else "191923",7)
-			stripe.get_theme_stylebox("panel").set_border_width_all(0)
-		label(table,str(rank),18,y,60,row_height,23,GOLD if rank==1 else MUTED,true,true)
-		var chip=panel(table,82,y+row_height/2-8,16,16,t.color,4)
-		chip.get_theme_stylebox("panel").set_border_width_all(0)
-		var team="" if rules.teams=="none" else char(65+int(t.team))+"  ·  "
-		var commander=label(table,team+t.name,110,y,252,row_height-2,19)
-		commander.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-		var values=[int(t.score),int(t.kills),int(t.wins),dollars(t.money),dollars(value)]
-		for j in columns.size():
-			var col=columns[j]
-			var ink=GOLD if j==(4 if greedy else 0) else ("8af2af" if j==3 else WHITE)
-			label(table,values[j],col[1],y,col[2],row_height-2,18,ink).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-
-func team_totals(parent,y,teams,greedy):
-	label(parent,"TEAM WORTH" if greedy else "TEAM SCORES",36,y,156,38,21,GOLD,true)
-	var ids=teams.keys()
-	ids.sort()
-	for i in ids.size():
-		var id=ids[i]
-		var cell=panel(parent,192+i%5*186,y+int(i/5)*40,180,36,"20202a",7)
-		label(cell,char(65+int(id)),12,0,24,36,21,GOLD,true)
-		var total=dollars(teams[id]) if greedy else str(int(teams[id]))
-		label(cell,total,36,0,132,36,17).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var view=preload("res://round_results.gd").new()
+	ui.add_child(view)
+	widgets.results=view
+	view.build(self,final)
 
 func battle():
 	change("battle")

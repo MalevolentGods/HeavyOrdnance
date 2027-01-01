@@ -82,6 +82,12 @@ Online matches continue while menus are open. Equipment closes when your turn en
 
 For simultaneous play on one keyboard, select **Assign keys** during setup to give each human player separate controls.
 
+## Round results
+
+The flag shows who survived the round. The highlighted rows show who leads the campaign. Select **Ranked by score** or **Ranked by worth** to see how ties are decided. Team totals appear below the standings.
+
+In local play, choose **Arms Dealer** or **Arcane Merchant** to prepare for the next round. After the last round, **Play Again** starts a new campaign with the same roster. Online games advance automatically between rounds. MG Connect players can return to the lobby after the campaign.
+
 ## Online play
 
 **MG Connect** supports private games for up to eight people including the host and spectators. The host can fill out the battlefield with bots up to ten combatants. The host chooses the era in the lobby. Changing it clears all votes. All participants, including spectators, need the updated multiplayer protocol in both eras.
