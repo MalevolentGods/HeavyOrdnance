@@ -379,7 +379,6 @@ func update_hud():
 
 var server_board
 var lobby_name="Open battle"
-var code=""
 var trail_map={}
 var deadline=0.
 var net_error=""
@@ -390,47 +389,10 @@ func online_menu():
 		mg_menu(true)
 		return
 	change("online")
-	var height=804
-	var p=panel(ui,192,(864-height)/2,1152,height,"101018fa",20)
-	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	title(p,"CUSTOM SERVER",0,18,1152)
-	var server=panel(p,36,114,1080,144,"0b0b12ee",12)
-	label(server,"COMMANDER",18,12,252,28,22,GOLD,true)
-	label(server,"GAME SERVER",288,12,510,28,22,GOLD,true)
-	field(server,nickname,18,48,252,func(v):nickname=v)
-	field(server,address,288,48,516,func(v):address=v.strip_edges(),180)
-	widgets.net=label(server,network_status,18,96,1044,34,17,"8af2af")
-	button(p,"BACK",36,height-90,222,60,menu)
-	button(server,"RECONNECT",822,36,240,60,connect_game,"blue")
-	var create=panel(p,36,276,531,114,"0b0b12ee",12)
-	label(create,"HOST A ROOM",18,12,300,30,23,GOLD,true)
-	field(create,lobby_name,18,54,288,func(v):lobby_name=v,36).placeholder_text="Room name"
-	button(create,"CREATE ROOM",324,42,189,60,func():send({t="rename",name=nickname});send({t="createRoom",name=lobby_name}),"fire")
-	var join=panel(p,585,276,531,114,"0b0b12ee",12)
-	label(join,"JOIN BY CODE",18,12,300,30,23,GOLD,true)
-	field(join,code,18,54,288,func(v):code=v.strip_edges().to_upper(),10).placeholder_text="Room code"
-	button(join,"JOIN ROOM",324,42,189,60,func():send({t="joinRoom",code=code}),"blue")
-	var browser=panel(p,36,408,1080,282,"0b0b12ee",12)
-	for col in [["CODE",18],["AVAILABLE ROOMS",156],["PLAYERS",606],["STATUS",750]]:
-		label(browser,col[0],col[1],12,240,30,22,GOLD,true)
-	widgets.rooms=scroll(browser,18,54,1044,216,0)
-	room_list()
-
-func room_list():
-	if screen!="online" or not widgets.has("rooms"):return
-	var list=widgets.rooms
-	for n in list.get_children():n.queue_free()
-	list.custom_minimum_size.y=max(54,rooms.size()*54)
-	if rooms.is_empty():label(list,"No open rooms. Create one to invite friends.",0,54,1026,48,19,MUTED,false,true)
-	for i in rooms.size():
-		var r=rooms[i]
-		var y=i*54
-		label(list,r.code,0,y,126,44,22,WHITE,true)
-		var name_label=label(list,r.name,138,y,426,44,19)
-		name_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-		label(list,str(int(r.players)),588,y,100,44,18)
-		label(list,r.stage.capitalize(),732,y,138,44,17,"8af2af" if r.stage=="lobby" else MUTED)
-		button(list,"Join",876,y+2,150,40,func():send({t="joinRoom",code=r.code}),"blue")
+	var browser=preload("res://server_browser.gd").new()
+	ui.add_child(browser)
+	widgets.browser=browser
+	browser.build(self)
 
 func cancel_server():
 	if peer:peer.close()
@@ -440,11 +402,12 @@ func cancel_server():
 	network_status=""
 	online_menu()
 
+func valid_server(url):
+	return url.begins_with("ws://") or url.begins_with("wss://")
+
 func connect_game():
-	if not (address.begins_with("ws://") or address.begins_with("wss://")):
-		var message="Use ws:// or wss:// and include the server path."
-		if joined:widgets.net.text=message
-		else:widgets.multiplayer_menu.server_hint(message)
+	if not valid_server(address):
+		widgets.multiplayer_menu.server_hint("Use ws:// or wss:// and include the server path.")
 		return
 	if peer:peer.close()
 	rooms=[]
@@ -535,6 +498,7 @@ func receive(m):
 			joined=true
 			my_id=m.id
 			write_save("user://connection.save",[address,m.token])
+			nickname=m.name
 			network_status="Connected as "+m.name
 			online_menu()
 		"rooms":
@@ -545,7 +509,7 @@ func receive(m):
 				online=false
 				if local_rules.size():rules=local_rules
 				online_menu()
-			room_list()
+			elif widgets.has("browser"):widgets.browser.refresh()
 		"room":
 			room=m
 			if mg:
@@ -562,6 +526,7 @@ func receive(m):
 			network_status=m.msg
 			if widgets.has("lobby"):widgets.lobby.notify(m.msg)
 			elif widgets.has("dealer"):widgets.dealer.notify(m.msg,"ff907b")
+			elif widgets.has("browser"):widgets.browser.notify_error(m.msg)
 			elif widgets.has("net"):widgets.net.text=m.msg
 			say(m.msg)
 		"gameStart":

@@ -105,7 +105,7 @@ Local and MG Connect records are saved separately on this device. The Custom Ser
 
 If you lose your connection, AI takes over your tank. Enter the same invite on the same device and choose **Rejoin Match** within two minutes to reclaim it. Choosing **Leave match** gives up your seat immediately. If the host leaves or crashes, the session ends. Completed MG Connect scores have their own local leaderboard on each device.
 
-For an existing WebSocket room choose **Multiplayer → Custom Server**, enter the full address from your host (for example, `wss://example.org/ws`) and create or join a room. Custom servers keep their own leaderboards and continue to use Modern.
+For an existing WebSocket room choose **Multiplayer → Custom Server**, enter the full address from your host (for example, `wss://example.org/ws`) and connect. Choose **Join** beside a room, enter a four-letter code, or name your own room and select **Create Room**. Choose **Watch** to spectate when a battle is underway or all playing seats are taken. **Server settings** lets you change your commander name or address and reconnect. Custom servers keep their own leaderboards and use Modern.
 
 ## Contribute
 

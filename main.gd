@@ -111,7 +111,9 @@ func _input(e):
 			elif screen=="setup":
 				widgets.setup.cancel()
 				get_viewport().set_input_as_handled()
-			elif screen=="online":menu()
+			elif widgets.has("browser"):
+				widgets.browser.cancel()
+				get_viewport().set_input_as_handled()
 			return
 		if screen!="battle":return
 		if widgets.hud.overlay:return
@@ -565,6 +567,38 @@ func verify_multiplayer_menu():
 	print("Multiplayer invite validation, rejoin, clear and custom server dialog ",ok)
 	return ok
 
+func verify_server_browser():
+	var original_name=nickname
+	var original_address=address
+	joined=true
+	online_menu()
+	var view=widgets.browser
+	var ok=not view.next_page.visible and view.listing.find_children("*","Button",true,false).is_empty()
+	var sample=[]
+	for i in 5:
+		sample.append({name="Test room",code="TEST",stage="battle" if i==1 else "lobby",players=10 if i>=2 else 3,seats=10,humans=16 if i==3 else 3})
+	receive({t="rooms",rooms=sample})
+	ok=ok and view.listing.find_children("Join","Button",true,false).size()==1
+	ok=ok and view.listing.find_children("Watch","Button",true,false).size()==2
+	view.code_input.text="ABC"
+	view.join_code()
+	ok=ok and view.hint.text.contains("four-letter")
+	view.next_page.pressed.emit()
+	ok=ok and view.page==1 and view.next_page.disabled
+	view.settings.pressed.emit()
+	view.commander.text="Draft"
+	view.address.text="invalid"
+	view.reconnect()
+	ok=ok and view.status.text.contains("ws://") and joined
+	receive({t="rooms",rooms=[]})
+	ok=ok and view.page==0 and view.code_input.text=="ABC" and view.commander.text=="Draft"
+	press(KEY_ESCAPE)
+	ok=ok and not view.overlay and address==original_address and nickname==original_name
+	press(KEY_ESCAPE)
+	ok=ok and screen=="menu" and not joined
+	print("Custom server browser, seats, paging, drafts and settings ",ok)
+	return ok
+
 func verify_dealer():
 	var prior_rules=rules
 	var prior_players=players
@@ -854,6 +888,7 @@ func verify_all():
 	var bindings_ok=verify_assign_keys()
 	var settings_ok=verify_settings()
 	var multiplayer_ok=verify_multiplayer_menu()
+	var browser_ok=verify_server_browser()
 	var dealer_ok=verify_dealer()
 	var hud_ok=verify_battle_hud()
 	var equipment_ok=verify_equipment_menu()
@@ -979,4 +1014,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if title_ok and setup_ok and bindings_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and results_ok and boards_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if title_ok and setup_ok and bindings_ok and settings_ok and multiplayer_ok and browser_ok and dealer_ok and hud_ok and equipment_ok and results_ok and boards_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
