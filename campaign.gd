@@ -15,11 +15,16 @@ var humans=[]
 signal dealer
 signal hud_change
 
-func defaults():
-	db.RULES.era={label="Era",choices=eras.keys()}
+func default_rules():
+	var preset={}
 	for k in db.RULES:
 		var d=db.RULES[k]
-		rules[k]=d.value if d.has("value") else d.choices[0]
+		preset[k]=d.value if d.has("value") else d.choices[0]
+	return preset
+
+func defaults():
+	db.RULES.era={label="Era",choices=eras.keys()}
+	rules=default_rules()
 	for c in "ADWSQEJLIKOUZXCVBNRTYFGHMP1234567890,.;'[]\\-=`":keys.append(c.unicode_at(0))
 	keys.append_array([KEY_ENTER,KEY_SHIFT,KEY_CTRL,KEY_KP_0,KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_7,KEY_KP_8,KEY_KP_9])
 	for i in 4:add_player()
@@ -267,8 +272,9 @@ func send(msg):
 # Fast scalar integration for shot search. The live projectile handles secondary effects.
 func test_arc(t,u,a:float,power:float,style:String)->float:
 	var dir=direction(a)
-	var x:float=t.x+dir.x*23
-	var y:float=t.y-13+dir.y*23
+	var origin=muzzle(t,dir)
+	var x:float=origin.x
+	var y:float=origin.y
 	var vx:float=dir.x*power*.9
 	var vy:float=dir.y*power*.9
 	var drag:float=1-rules.drag*.08*D

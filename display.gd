@@ -5,12 +5,11 @@ var elapsed=0.
 var flash=0.
 var particles=[]
 var hud_drawn=false
+const DEMO_SCREENS=["menu","setup","boards","settings","keys"]
 var screen="menu"
 var skytex=GradientTexture2D.new()
 var prior=-1
 var mesh={}
-var demo
-var demo_age=0.
 var noise
 var sounds={}
 var music=AudioStreamPlayer.new()
@@ -21,7 +20,7 @@ const GOLD="ffc23d"
 const WHITE="f1ece4"
 const MUTED="b3aba6"
 
-func art():
+func art(enable_sound=true):
 	display.font_names=PackedStringArray(["DIN Condensed","Bahnschrift","Impact","Arial Narrow"])
 	display.font_weight=700
 	for face in [display,body]:
@@ -43,10 +42,10 @@ func art():
 		for x in 512:
 			img.set_pixel(x,y,Color(0,0,0,rng.randf()*.14))
 	noise=ImageTexture.create_from_image(img)
-	sound.connect(play_sound)
+	if enable_sound:sound.connect(play_sound)
 
 func update_music():
-	if music_enabled and screen in ["menu","settings","keys","online","room"]:
+	if music_enabled and (screen in DEMO_SCREENS or screen in ["online","room"]):
 		if not music.playing:music.play()
 	else:
 		music.stop()
@@ -90,7 +89,7 @@ func say(s):
 	notice=s
 	lifetime=2.4
 
-func model(id,at,size,rotation_angle,tint):
+func model(id,at,size,rotation_angle,tint,canvas=self):
 	var colors={body=tint,bodyDark=tint*.68,metal=Color("97a2b6"),accent=Color("ffcd64"),track=Color("28262d"),gunmetal=Color("4f5662"),warhead=Color("ee4530"),glow=Color("fff592")}
 	for f in mesh[id]:
 		var pts=f[3].duplicate()
@@ -101,7 +100,7 @@ func model(id,at,size,rotation_angle,tint):
 			pts[i]=at+v*size
 		var c=colors[f[1]]*f[2]
 		c.a=1
-		draw_primitive(pts,PackedColorArray([c]),PackedVector2Array())
+		canvas.draw_primitive(pts,PackedColorArray([c]),PackedVector2Array())
 
 func word(s,x,y,size=16,col=WHITE,center=false,bold=false):
 	var font=display if bold else body
@@ -240,7 +239,7 @@ func draw_tank(t):
 	if not t.fall:draw_line(at-Vector2(21,0),at+Vector2(21,0),Color("00000088"),5)
 	if era.unit=="siege":draw_siege(t,at,c)
 	else:model("tank",at,16,-deg_to_rad(t.a),c)
-	if t.voice>0:word(t.speech,t.x,t.y-75,18,GOLD,true)
+	if t.voice>0 and screen!="battle":word(t.speech,t.x,t.y-75,18,GOLD,true)
 	if not t.alive:return
 	if t.shield:
 		draw_circle(pos(t),27,Color("6bbcff33"))
@@ -248,35 +247,18 @@ func draw_tank(t):
 	if t.chute:
 		draw_arc(at+Vector2(0,-50),28,PI,TAU,30,c,6,true)
 		for d in [-1,1]:draw_line(at+Vector2(d*28,-50),pos(t),Color.WHITE)
+	if screen=="battle":return
 	if era.unit=="siege":
 		var width=body.get_string_size(t.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+14
 		bar(t.x-width/2,t.y-67,width,20,"180e29cc")
 	word(t.name,t.x,t.y-52 if era.unit=="siege" else t.y-46,14,WHITE,true)
 	bar(t.x-18,t.y-40,36,4,"241c25")
 	bar(t.x-18,t.y-40,.36*t.health,4,"58df7e")
-	if t.id==turn and screen=="battle":
-		var marker=at+Vector2(0,-77 if era.unit=="siege" else -66)
-		draw_colored_polygon([marker+Vector2(-8,0),marker+Vector2(8,0),marker+Vector2(0,8)],c)
 
 func _draw():
-	if demo and screen in ["menu","settings","keys"]:
-		var old_ground=ground
-		var old_sky=sky
-		var old_gaps=gaps
-		sky=int(demo.sky)%era.themes.size()
-		ground=demo.ground
-		gaps=demo.gaps
-		landscape()
-		for actor in demo.tanks:draw_tank(actor)
-		for shell in demo.shots:
-			if shell.trail.size()>1:draw_polyline(PackedVector2Array(shell.trail),Color("ffeeaa"),2.)
-			draw_circle(shell.pos,6,Color("ffaf36"))
-		for impact_display in demo.blasts:draw_circle(impact_display.pos,impact_display.r,Color("ffad49",1-impact_display.t/impact_display.dur))
-		ground=old_ground
-		gaps=old_gaps
-		sky=old_sky
-	else:landscape()
-	if not tanks.size() or screen in ["menu","settings","online","room","keys"]:
+	if screen in DEMO_SCREENS or screen in ["room","shop"]:return
+	landscape()
+	if not tanks.size() or screen=="online":
 		bar(0,0,1536,864,"01020bc4")
 		return
 	draw_fields()
@@ -311,8 +293,4 @@ func _draw():
 	if screen!="battle":
 		bar(0,0,1536,864,"03040bbb")
 		return
-	var t=tanks[turn]
-	if lifetime>0:word(notice,768,170,40,GOLD,true,true)
-	if moving:word("DRIVE   ◀  ▶     F TO AIM",768,220,26,GOLD,true,true)
-	if phase=="aim" and t.type=="ai":word(t.name+" is aiming…",768,828,19,WHITE,true)
 	hud_drawn=true

@@ -38,17 +38,7 @@ func _ready():
 	art()
 	seed(187)
 	terrain("mountains")
-	demo=preload("res://campaign.gd").new()
-	demo.defaults()
-	demo.rules.rounds=999
-	demo.rules.terrain="mountains"
-	for i in 4:
-		demo.players[i].type="ai"
-		demo.players[i].difficulty=["hard","expert","medium","hard"][i]
-		demo.players[i].name=db.DEFAULT_NAMES[i]
-	demo.begin(demo.players)
-	demo.sky=1
-	demo.rules.terrain="random"
+	add_child(demo)
 	randomize()
 	add_child(ui)
 	ui.size=Vector2(1536,864)
@@ -76,7 +66,6 @@ func _ready():
 func _exit_tree():
 	music.stop()
 	if mg:mg.close()
-	if demo:demo.free()
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -99,20 +88,32 @@ func _input(e):
 			key_menu()
 			return
 		if k==KEY_ESCAPE:
-			if screen=="pause":battle()
-			elif moving:moving=false
-			elif screen=="battle":pause_menu()
-			elif screen=="equipment":
-				if phase=="shop":dealer_menu()
-				else:battle()
-			elif screen=="settings" and room.size():room_menu()
-			elif screen=="online" and mg:mg_end("")
-			elif screen in ["settings","keys","online"]:menu()
+			if screen=="battle":
+				widgets.hud.cancel()
+				get_viewport().set_input_as_handled()
+			elif screen=="equipment":battle()
+			elif widgets.has("dealer"):
+				widgets.dealer.cancel()
+				get_viewport().set_input_as_handled()
+			elif screen=="settings":
+				widgets.settings.cancel()
+				get_viewport().set_input_as_handled()
+			elif screen=="room":
+				widgets.lobby.cancel()
+				get_viewport().set_input_as_handled()
+			elif screen=="keys":custom_game()
+			elif screen=="online" and widgets.has("multiplayer_menu"):
+				widgets.multiplayer_menu.cancel()
+				get_viewport().set_input_as_handled()
+			elif screen=="setup":
+				widgets.setup.cancel()
+				get_viewport().set_input_as_handled()
+			elif screen in ["boards","online"]:menu()
 			return
 		if screen!="battle":return
-		if online and is_instance_valid(chat_line) and chat_line.has_focus():return
+		if widgets.hud.overlay:return
 		if online and k==KEY_T:
-			chat_line.grab_focus()
+			widgets.hud.open_chat()
 			get_viewport().set_input_as_handled()
 			return
 		held[k]=true
@@ -134,10 +135,10 @@ func _input(e):
 			KEY_E,KEY_TAB:cycle(t,-1 if e.shift_pressed else 1)
 			KEY_Q:cycle(t,-1)
 			KEY_R:equip(t,"battery",true)
-	elif screen=="battle" and not moving:
+	elif screen=="battle" and not moving and not widgets.hud.overlay:
 		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
 			dragging=false
-			mouse_down=e.position if e.pressed and e.position.y>105 else null
+			mouse_down=e.position if e.pressed and not widgets.hud.blocks_aim(e.position) else null
 		if e is InputEventMouseMotion and mouse_down!=null and (dragging or get_viewport().get_screen_transform().basis_xform(e.position-mouse_down).length()>=8):
 			dragging=true
 			var t=tanks[turn]
@@ -150,19 +151,20 @@ func axis(a,b):
 	return int(held.has(a))-int(held.has(b))
 
 func input_step():
-	if screen!="battle":return
+	if screen!="battle" or widgets.hud.overlay:return
+	repeat_delay=max(0.,repeat_delay-D)
+	var hold=pressed_hold if not repeat_delay else Vector2.ZERO
 	if not online and rules.format=="simultaneous":
 		for i in humans.size():
 			var u=humans[i]
 			if controllable(u):
 				var j=i*6
-				u.a=clamp(u.a+axis(keys[j],keys[j+1])*50*D,0,180)
-				u.p=clamp(u.p+axis(keys[j+2],keys[j+3])*320*D,0,1000)
+				var delta=hold if u.id==turn else Vector2.ZERO
+				u.a=clamp(u.a+(axis(keys[j],keys[j+1])+delta.x)*50*D,0,180)
+				u.p=clamp(u.p+(axis(keys[j+2],keys[j+3])+delta.y)*320*D,0,1000)
 		return
 	var t=tanks[turn]
 	if not controllable(t):return
-	repeat_delay=max(0.,repeat_delay-D)
-	var hold=pressed_hold if not repeat_delay else Vector2.ZERO
 	var d=axis(KEY_LEFT,KEY_RIGHT)+hold.x
 	var fine=held.has(KEY_SHIFT)
 	if moving:
@@ -188,13 +190,6 @@ func input_step():
 
 func _physics_process(_dt):
 	if mg and mg.authority and not mg.closing:mg.authority.tick()
-	if screen in ["menu","settings","keys"]:
-		demo.step()
-		if demo.phase=="roundOver":
-			demo_age+=D
-			if demo_age>=2.5:
-				demo_age=0.
-				demo.shop()
 	if test_path:test_run()
 	if stress:
 		for i in 80:
@@ -207,7 +202,7 @@ func _physics_process(_dt):
 				shop()
 			step()
 		return
-	if screen=="battle":
+	if screen=="battle" and not widgets.hud.overlay:
 		input_step()
 		for i in speed:
 			if not online:step()
@@ -223,12 +218,9 @@ func _process(dt):
 		a[1].y+=400*dt
 		a[2]-=dt
 	particles=particles.filter(func(a):return a[2]>0)
-	update_hud()
-	if mg:
-		mg.poll()
-		if deadline and screen=="battle":
-			status_labels.round.text="R%d  ·  %ds"%[number,max(0,ceil(deadline-Time.get_unix_time_from_system()))]
+	if mg:mg.poll()
 	if peer:poll_net()
+	update_hud()
 	queue_redraw()
 	if shot_path and frames>=120 and not capturing:
 		capturing=true
@@ -252,7 +244,8 @@ func test_run():
 		rules.terrain="flat"
 		rules.windMode="none"
 		rules.order="round-robin"
-		start_button.pressed.emit()
+		widgets.title_screen.get_node("Custom Game").pressed.emit()
+		widgets.start_button.pressed.emit()
 		trade(tanks[0],"fuel",true)
 		start_round()
 		if era.unit=="siege":cycle(tanks[0],1)
@@ -272,11 +265,13 @@ func test_run():
 		press(KEY_SPACE)
 		fired=shots.size()==1 and (era.unit!="siege" or (shots[0].id=="fork" and tanks[0].free_casts.fork==1))
 	if shots.size():flew=max(flew,shots[0].age)
-	if screen=="battle" and status_labels.size() and hud_drawn:
+	if screen=="battle" and hud_drawn:
+		var hud=widgets.hud
+		var labels=hud.labels
 		tested_hud=tested_hud or (
-			status_labels.name.text==tanks[turn].name and status_labels.hp.text.contains("HP")
-			and widgets.rows.size()==tanks.size() and status_labels.ammo.text.contains("casts" if era.unit=="siege" else "ammo")
-			and status_labels.round.text.contains("Round") and status_labels.score.text.contains("pts"))
+			labels.player.text==tanks[turn].name.to_upper() and labels.hp.text.contains("HP")
+			and hud.tags.size()==tanks.size() and labels.ammo.text.contains("cast" if era.unit=="siege" else "ammo")
+			and labels.round.text=="%d / %d"%[number,rules.rounds] and labels.score.text.contains("pts"))
 	if ticks==460:
 		var steps=[{step="move",passed=traveled>0,detail="Moved %.1f pixels using %s"%[traveled,gear.fuel.name]},{step="act",passed=aimed and fired and flew>.05,detail="Adjusted power and fired. Tracked %.2f seconds of flight"%flew},{step="hud",passed=tested_hud,detail="Checked HP, ammunition, round and points in battle labels"}]
 		var f=FileAccess.open(test_path,FileAccess.WRITE)
@@ -354,11 +349,328 @@ func verify_turn_order():
 	print("Sequential turn order and two-player alternation ",ok)
 	return ok
 
+func verify_title_menu():
+	# Supply both states in memory. The suite must never replace the player's save.
+	var prior_rules=rules
+	var prior_players=players
+	rules=rules.duplicate()
+	players=players.slice(0,2,true)
+	players[1].type="human"
+	rules.merge({era="Fantasy",terrain="flat",rounds=9,startingCash=5000,format="simultaneous"},true)
+	show_title([])
+	var ok=not widgets.title_screen.has_node("Continue")
+	var quick_position=widgets.title_screen.get_node("Quick Play").position
+	widgets.title_screen.get_node("Quick Play").pressed.emit()
+	ok=ok and screen=="battle" and phase=="aim" and number==1 and not demo.visible
+	ok=ok and rules.era=="Modern" and rules.rounds==5 and rules.terrain=="random"
+	ok=ok and rules.format=="sequential" and rules.startingCash==0 and humans.size()==1
+	ok=ok and tanks.slice(1).map(func(t):return t.difficulty)==["easy","medium","hard"]
+	var save=bytes_to_var(var_to_bytes([rules,tanks,2,0,market,demand,keys]))
+	press(KEY_ESCAPE)
+	ok=ok and widgets.hud.popup_kind=="pause"
+	menu()
+	show_title(save)
+	ok=ok and widgets.title_screen.get_node("Quick Play").position==quick_position
+	var resume_button=widgets.title_screen.get_node("Continue")
+	ok=ok and resume_button.progress=="ROUND 3 / 5"
+	resume_button.pressed.emit()
+	ok=ok and screen=="shop" and number==2 and players.size()==4
+	menu()
+	widgets.title_screen.get_node("Custom Game").pressed.emit()
+	ok=ok and screen=="setup" and rules.era=="Fantasy" and rules.rounds==9 and rules.startingCash==5000
+	ok=ok and players.size()==2 and players[1].type=="human" and rules.format=="simultaneous"
+	settings_menu()
+	press(KEY_ESCAPE)
+	ok=ok and screen=="setup"
+	key_menu()
+	press(KEY_ESCAPE)
+	ok=ok and screen=="setup"
+	press(KEY_ESCAPE)
+	var routes={"Leaderboards":"boards","Settings":"settings","Multiplayer":"online"}
+	for route in routes:
+		widgets.title_screen.get_node(route).pressed.emit()
+		ok=ok and screen==routes[route]
+		press(KEY_ESCAPE)
+		ok=ok and screen=="menu" and demo.visible
+	players=prior_players
+	rules=prior_rules
+	menu()
+	print("Main menu, Quick Play, Continue, setup isolation and Back routes ",ok)
+	return ok
+
+func verify_custom_game():
+	var prior_rules=rules
+	var prior_players=players
+	rules=default_rules()
+	players=[]
+	for i in 4:add_player()
+	custom_game()
+	var setup=widgets.setup
+	var ok=setup.rounds.text=="5" and not setup.assign.visible
+	setup.rounds.text="9999"
+	setup.commit_rounds()
+	ok=ok and rules.rounds==1000
+	setup.rounds.text="0"
+	setup.commit_rounds()
+	ok=ok and rules.rounds==1
+	for i in 7:setup.add_player()
+	ok=ok and players.size()==10 and not setup.add.visible
+	var original=players[0].color
+	var swap=players[1].color
+	setup.rows.get_child(0).get_node("Color").pressed.emit()
+	var choices=setup.overlay.get_child(0)
+	choices.get_node(db.TEAM_COLORS[1].name).pressed.emit()
+	ok=ok and players[0].color==swap and players[1].color==original
+	for i in 9:setup.remove_player(0)
+	ok=ok and players.size()==2 and not setup.rows.get_child(0).has_node("Remove")
+	rules.merge({teams="standard",format="simultaneous",terrain="flat"},true)
+	players[1].team=players[0].team
+	setup.era_buttons.Fantasy.pressed.emit()
+	ok=ok and setup.assign.visible and setup.warning.visible and setup.start.disabled
+	setup.start.pressed.emit()
+	ok=ok and screen=="setup"
+	setup.rows.get_child(1).get_node("Team").pressed.emit()
+	setup.overlay.get_child(0).get_node("B").pressed.emit()
+	ok=ok and not setup.warning.visible and not setup.start.disabled
+	setup.show_controls()
+	press(KEY_ESCAPE)
+	ok=ok and screen=="setup" and not setup.overlay
+	players[0].type="human"
+	players[0].name="  "
+	setup.start.pressed.emit()
+	ok=ok and screen=="battle" and era.unit=="siege" and tanks.size()==2
+	ok=ok and tanks[0].name==db.DEFAULT_NAMES[0] and tanks[1].team==1
+	players=prior_players
+	rules=prior_rules
+	menu()
+	print("Custom Game limits, colors, team validation, shortcuts and launch ",ok)
+	return ok
+
+func verify_settings():
+	var previous=rules
+	rules=default_rules()
+	rules.era="Fantasy"
+	custom_game()
+	settings_menu()
+	var view=widgets.settings
+	var ok=view.fantasy and not view.fields.has("turnTime")
+	view.fields.format.input.pressed.emit()
+	view.overlay.get_child(0).get_node("Simultaneous").pressed.emit()
+	ok=ok and not view.fields.order.control.visible
+	view.show_section(1)
+	ok=ok and not view.fields.hostile.control.visible
+	view.apply_changes({environment="lightning"})
+	view.fields.hostile.input.pressed.emit()
+	ok=ok and view.fields.hostile.control.visible and rules.hostile=="off"
+	view.confirm_reset()
+	press(KEY_ESCAPE)
+	ok=ok and screen=="settings" and rules.environment=="lightning"
+	view.confirm_reset()
+	view.reset_section()
+	ok=ok and rules.environment=="clear" and rules.hostile=="on" and rules.format=="simultaneous"
+	view.show_section(2)
+	view.adjust(-1,"gravity")
+	ok=ok and rules.gravity==95 and view.fields.tunneling.label.text=="Spell penetration"
+	view.show_section(3)
+	var cash_field=view.fields.startingCash.input
+	cash_field.text="123456"
+	view.commit_number("startingCash",cash_field)
+	ok=ok and cash_field.text=="$123,456" and rules.startingCash==123456
+	view.show_section(4)
+	ok=ok and not view.fields.talkChance.control.visible
+	view.get_node("Done").pressed.emit()
+	ok=ok and screen=="setup" and widgets.setup.assign.visible
+	menu()
+
+	# Run the host command queue with an in-memory guest, without signaling.
+	var original_id=my_id
+	var original_name=nickname
+	mg=new_session()
+	mg.message.connect(mg_message)
+	mg.authority=Session.Room.new()
+	var guest=[]
+	mg.authority.outbound.connect(func(id,data):
+		if id==Session.Room.HOST:mg._outbound(id,data)
+		elif data.t=="room":guest.append(data.settings.duplicate()))
+	mg.authority.create("MG-1234-5678-9ABC-DEF0-1234","Host")
+	var lobby=widgets.lobby
+	ok=ok and lobby.vote.disabled and lobby.empty_chat.visible
+	mg.authority.admit("guest","Guest","")
+	chat_line.text="Draft"
+	lobby.add_bot.pressed.emit()
+	lobby.overlay.get_child(0).get_node("Medium").pressed.emit()
+	mg.poll()
+	ok=ok and room.bots.size()==1 and lobby.voters==2 and not lobby.vote.disabled
+	lobby.vote.pressed.emit()
+	mg.poll()
+	ok=ok and ready_vote and lobby.ready_count==1 and chat_line.text=="Draft"
+	lobby.era_button.pressed.emit()
+	lobby.overlay.get_child(0).get_node("Fantasy").pressed.emit()
+	mg.poll()
+	ok=ok and not ready_vote and lobby.fantasy
+	lobby.leave()
+	press(KEY_ESCAPE)
+	ok=ok and not lobby.overlay and screen=="room"
+	send({t="settings",settings={era="Modern"}})
+	mg.poll()
+	settings_menu()
+	view=widgets.settings
+	ok=ok and view.timer_available and not view.fantasy
+	view.fields.turnTime.input.pressed.emit()
+	view.overlay.get_child(0).get_node("60 seconds").pressed.emit()
+	view.adjust(1,"rounds")
+	mg.poll()
+	ok=ok and guest.back().turnTime==60 and room.settings.rounds==6 and rules.rounds==5
+	view.confirm_reset()
+	view.reset_section()
+	mg.poll()
+	ok=ok and guest.back().turnTime==45 and guest.back().rounds==5
+	view.leave()
+	ok=ok and screen=="room"
+	mg.close()
+	mg=null
+	my_id=original_id
+	nickname=original_name
+	rules=previous
+	menu()
+	print("Advanced settings, lobby bots, chat drafts, voting, eras and rule isolation ",ok)
+	return ok
+
+func verify_multiplayer_menu():
+	var previous_address=address
+	var previous_code=mg_code
+	mg_menu()
+	var view=widgets.multiplayer_menu
+	view.set_invite("MG-1234")
+	view.join_button.pressed.emit()
+	var ok=not mg and view.hint.text.contains("five groups")
+	view.saved_code="123456789ABCDEF01234"
+	view.set_invite("mg-1234-5678-9abc-def0-1234")
+	ok=ok and view.rejoining and view.clear_button.visible
+	view.clear_button.pressed.emit()
+	ok=ok and not view.rejoining and mg_code.is_empty()
+	view.custom.pressed.emit()
+	view.server_address.text_changed.emit("missing-scheme")
+	connect_game()
+	ok=ok and not peer and widgets.net.text.contains("ws://")
+	press(KEY_ESCAPE)
+	ok=ok and screen=="online" and not view.overlay and not widgets.has("net")
+	press(KEY_ESCAPE)
+	address=previous_address
+	mg_code=previous_code
+	ok=ok and screen=="menu"
+	print("Multiplayer invite validation, rejoin, clear and custom server dialog ",ok)
+	return ok
+
+func verify_dealer():
+	var prior_rules=rules
+	var prior_players=players
+	rules=default_rules()
+	rules.startingCash=25000
+	players=players.slice(0,2,true)
+	players[1].type="human"
+	begin(players)
+	var shop_view=widgets.dealer
+	var ok=shop_view.selected=="missile" and not shop_view.rows.has("baby")
+	shop_view.buy.pressed.emit()
+	ok=ok and shop_view.balance.text=="$23,125" and shop_view.owned.text=="5"
+	shop_view.sell.pressed.emit()
+	ok=ok and shop_view.sell.disabled and tanks[0].money==24625
+	shop_view.filter_button.pressed.emit()
+	shop_view.overlay.get_child(0).get_node("Supplies").pressed.emit()
+	ok=ok and shop_view.selected=="parachute" and not shop_view.rows.nuke.button.visible
+	shop_view.rows.autodefense.button.pressed.emit()
+	shop_view.buy.pressed.emit()
+	ok=ok and shop_view.prepare.visible and shop_view.buy.disabled
+	shop_view.prepare.pressed.emit()
+	shop_view.defense_panel.get_node("More").pressed.emit()
+	press(KEY_ESCAPE)
+	ok=ok and tanks[0].threshold==6 and not shop_view.overlay and shop_view.selected=="autodefense"
+	shop_view.ready_button.pressed.emit()
+	ok=ok and shopper==1 and widgets.dealer.player==tanks[1] and not widgets.dealer.prepare.visible
+	rules.era="Fantasy"
+	rules.format="simultaneous"
+	begin(players)
+	shop_view=widgets.dealer
+	refill(tanks[0])
+	shop_view.refresh()
+	ok=ok and shop_view.selected=="fork" and not shop_view.rows.has("fuel")
+	ok=ok and shop_view.sell.disabled and shop_view.owned.text=="0"
+	shop_view.buy.pressed.emit()
+	ok=ok and shop_view.owned.text=="1" and tanks[0].bag.fork==3
+	shop_view.sell.pressed.emit()
+	ok=ok and shop_view.sell.disabled and tanks[0].bag.fork==2
+	rules=prior_rules
+	players=prior_players
+	menu()
+	print("Dealer trades, filters, defense, hot seat and free casts ",ok)
+	return ok
+
+func verify_battle_hud():
+	var prior_rules=rules
+	rules=default_rules()
+	rules.order="round-robin"
+	rules.startingCash=0
+	var roster=players.slice(0,2,true)
+	roster[0].type="human"
+	roster[1].type="ai"
+	begin(roster)
+	var t=tanks[0]
+	t.bag.merge({missile=3,battery=2,parachute=1,fuel=10},true)
+	t.health=85
+	t.y=780
+	tanks[1].y=450
+	wind=-4
+	var hud=widgets.hud
+	update_hud()
+	var ok=hud.dock.position.y==148 and hud.labels.wind.text=="4" and hud.tags.size()==2
+	var point=(hud.dock.position+Vector2(300,52))*hud.scale
+	ok=ok and hud.blocks_aim(point) and not hud.blocks_aim(Vector2(450,500))
+	hud.weapon.pressed.emit()
+	press(KEY_SPACE)
+	ok=ok and phase=="aim" and hud.popup_kind=="weapons"
+	hud.overlay.find_child("missile",true,false).pressed.emit()
+	update_hud()
+	ok=ok and not hud.overlay and t.weapon=="missile" and hud.labels.ammo.text=="3 ammo"
+	hud.open_equipment()
+	hud.overlay.find_child("Repair",true,false).pressed.emit()
+	hud.overlay.find_child("Toggle",true,false).pressed.emit()
+	press(KEY_ESCAPE)
+	ok=ok and t.health==95 and t.bag.battery==1 and not t.chute_on
+	press(KEY_F)
+	update_hud()
+	ok=ok and hud.steering.visible and not hud.aim.visible
+	hud.fire.pressed.emit()
+	ok=ok and not moving and phase=="aim"
+	hud.open_standings()
+	ok=ok and hud.ranks.size()==2
+	press(KEY_ESCAPE)
+	hud.fire.pressed.emit()
+	update_hud()
+	ok=ok and hud.mode=="flight" and not hud.dock.visible and shots.size()==1
+	rules.format="simultaneous"
+	begin(roster)
+	hud=widgets.hud
+	ok=ok and hud.rows.size()==2 and not hud.kit_key.visible
+	hud.open_controls()
+	press(KEY_ESCAPE)
+	ok=ok and not hud.overlay
+	rules=prior_rules
+	menu()
+	print("Battle HUD, terrain clearance, inventory, repair, driving and simultaneous controls ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
 	music_enabled=true
 	menu()
+	var title_ok=verify_title_menu()
+	var setup_ok=verify_custom_game()
+	var settings_ok=verify_settings()
+	var multiplayer_ok=verify_multiplayer_menu()
+	var dealer_ok=verify_dealer()
+	var hud_ok=verify_battle_hud()
 	var era_ok=preload("res://era_checks.gd").run(self)
 	var order_ok=verify_turn_order()
 	seed(1488)
@@ -366,7 +678,7 @@ func verify_all():
 	var music_ok=music.playing and music.stream.loop and music.stream.get_length()>0
 	var playback=music.get_stream_playback().get_instance_id()
 	settings_menu()
-	music_ok=music_ok and widgets.music.selected==1 and playback==music.get_stream_playback().get_instance_id()
+	music_ok=music_ok and widgets.settings.values.music=="on" and playback==music.get_stream_playback().get_instance_id()
 	music_enabled=false
 	update_music()
 	key_menu()
@@ -393,7 +705,6 @@ func verify_all():
 		if buyer.money==old-price(id):purchased+=1
 		trade(buyer,id,false)
 		trade(buyer,id,true)
-	equipment(buyer,true)
 	var resolved=0
 	var losses=0
 	for id in guns:
@@ -480,4 +791,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

@@ -54,8 +54,10 @@ func check(ok,what):
 	else:print("PASS ",what)
 
 func join(g):
-	g.mg_code=host.room.code
-	g.start_mg(false)
+	if not g.widgets.has("multiplayer_menu"):g.mg_menu()
+	var view=g.widgets.multiplayer_menu
+	view.set_invite(host.room.code)
+	view.join_button.pressed.emit()
 
 func run():
 	host=client("Atlas")
@@ -68,17 +70,32 @@ func run():
 	check(not OS.has_environment("MG_CONNECT_GRANT") and not OS.has_environment("MG_CONNECT_URL"),"launcher grant consumed")
 	await wait_for(func():return host.screen=="room","private lobby")
 	authority=host.mg.authority
+	check(host.widgets.lobby.vote.disabled,"one commander waits for an opponent")
 	OS.set_environment("MG_CONNECT_URL",host.Session.Link.ORIGIN)
 	guest=client("Vega")
 	check(guest.screen=="online" and not guest.mg and not guest.mg_grant,"guest launcher opens invite screen")
 	join(guest)
 	await wait_for(func():return guest.screen=="room" and host.room.members.size()==2,"guest invite")
 	host.send({t="settings",settings={rounds=1,startingCash=50000,order="round-robin",terrain="flat",windMode="none"}})
-	guest.send({t="chat",text="Ready when you are."})
-	await wait_for(func():return guest.room.settings.startingCash==50000 and host.chat_log.text.contains("Ready when"),"settings and chat")
-	host.settings_menu()
+	guest.chat_line.text="Ready when you are."
+	guest.widgets.lobby.find_child("Send",true,false).pressed.emit()
+	await wait_for(func():return guest.room.settings.startingCash==50000 and host.chat_log.get_parsed_text().contains("Ready when"),"settings and chat")
+	var lobby=host.widgets.lobby
+	check(lobby.host and not guest.widgets.lobby.add_bot,"host controls")
+	lobby.add_bot.pressed.emit()
+	lobby.overlay.get_child(0).get_node("Medium").pressed.emit()
+	await wait_for(func():return guest.room.bots.size()==1,"add bot")
+	host.chat_line.text="Unsent draft"
+	guest.widgets.lobby.vote.pressed.emit()
+	await wait_for(func():return lobby.ready_count==1 and guest.ready_vote,"guest ready")
+	check(lobby.voters==2 and host.chat_line.text=="Unsent draft","bot excluded and draft preserved")
+	guest.widgets.lobby.vote.pressed.emit()
+	await wait_for(func():return lobby.ready_count==0,"withdraw vote")
+	lobby.find_child("Remove *",true,false).pressed.emit()
+	await wait_for(func():return guest.room.bots.is_empty(),"remove bot")
+	lobby.find_child("Settings",true,false).pressed.emit()
 	await capture("mg-settings")
-	host.room_menu()
+	host.widgets.settings.leave()
 	await capture("mg-room")
 	if OS.has_environment("TEST_FULL"):
 		await full_room()
@@ -86,24 +103,59 @@ func run():
 	for format in ["sequential","volley","simultaneous"]:
 		if host.room.settings.format!=format:host.send({t="settings",settings={format=format}})
 		await wait_for(func():return guest.room.settings.format==format,"configured "+format)
-		guest.send({t="vote",on=true})
+		guest.widgets.lobby.vote.pressed.emit()
 		await wait_for(func():return host.room.members[1].vote,"vote")
-		host.send({t="vote",on=true})
+		host.widgets.lobby.vote.pressed.emit()
 		await wait_for(func():return guest.screen=="shop" and host.screen=="shop","dealer")
-		for g in [host,guest]:g.trade(g.tanks[g.mine],"nuke",true)
+		for g in [host,guest]:
+			g.widgets.dealer.rows.nuke.button.pressed.emit()
+			g.widgets.dealer.buy.pressed.emit()
 		await wait_for(func():return guest.tanks[guest.mine].bag.has("nuke") and host.tanks[0].bag.has("nuke"),"purchase")
-		for g in [host,guest]:g.send({t="shopDone"})
+		var store=guest.widgets.dealer
+		check(store.selected=="nuke" and store.owned.text=="1" and store.balance.text=="$38,000","confirmed stock and balance")
+		if format=="sequential":
+			store.sell.pressed.emit()
+			await wait_for(func():return store.sell.disabled and store.balance.text=="$47,600","sale")
+			store.buy.pressed.emit()
+			await wait_for(func():return store.owned.text=="1","repurchase")
+			store.filter_button.pressed.emit()
+			store.overlay.get_child(0).get_node("Supplies").pressed.emit()
+			store.rows.autodefense.button.pressed.emit()
+			store.buy.pressed.emit()
+			await wait_for(func():return store.prepare.visible and store.buy.disabled,"unique Auto Defense")
+			store.prepare.pressed.emit()
+			store.defense_panel.get_node("More").pressed.emit()
+			await wait_for(func():return store.defense_panel.get_node("Threshold").text=="6","remote defense setting")
+			store.cancel()
+		for g in [host,guest]:g.widgets.dealer.ready_button.pressed.emit()
 		await wait_for(func():return guest.screen=="battle" and host.screen=="battle" and guest.deadline>0,"battle and timers")
+		var hud=host.widgets.hud
+		check(hud.timer.visible and hud.dock.visible and hud.simultaneous==(format=="simultaneous"),"HUD controls and timer "+format)
 		host.equip(host.tanks[0],"energy",4)
 		await wait_for(func():return guest.tanks[0].energy==4,"equipment")
 		if format=="sequential":
+			# The preceding lobby message is subject to the same chat rate limit.
+			await wait_for(func():return Time.get_ticks_msec()-authority.chat_time.get(int(guest.my_id),-500)>=400,"battle chat ready")
+			guest.press(KEY_T)
+			guest.chat_line.text_submitted.emit("Watch the wind!")
+			await wait_for(func():return hud.unread.visible,"battle message indicator")
+			host.press(KEY_T)
+			check(not hud.unread.visible and host.chat_log.get_parsed_text().contains("Watch the wind!"),"battle chat")
+			host.chat_line.text="Draft"
+			host.press(KEY_SPACE)
+			host.press(KEY_ESCAPE)
+			host.press(KEY_T)
+			check(host.chat_line.text=="Draft" and host.phase=="aim","chat keeps draft and blocks fire")
+			for g in [guest,host]:g.press(KEY_ESCAPE)
 			await capture("mg-battle")
 			var watcher=client("Watcher")
 			join(watcher)
 			await wait_for(func():return watcher.screen=="battle" and watcher.mine==-1,"spectate")
+			check(watcher.widgets.hud.mode=="watch" and not watcher.widgets.hud.dock.visible and watcher.widgets.hud.repair.disabled,"spectator HUD")
 			watcher.send({t="fire",a=90,p=1,w="baby",serial=0})
 			guest.mg.finish("Test interruption")
 			await wait_for(func():return authority.tanks[1].type=="ai","autopilot")
+			check(guest.widgets.multiplayer_menu.rejoining,"saved invite offers rejoin")
 			join(guest)
 			await wait_for(func():return guest.screen=="battle" and guest.mine==1 and authority.tanks[1].type=="human","reclaim")
 			watcher.mg.leave()
@@ -117,7 +169,7 @@ func run():
 					tank.a=90
 					tank.p=1
 					tank.weapon="nuke" if tank.bag.get("nuke",0)>0 else "baby"
-					g.fire(tank)
+					g.widgets.hud.fire.pressed.emit()
 			await create_timer(.08).timeout
 		await wait_for(func():return guest.screen=="score" and host.screen=="score" and guest.room.stage=="lobby","standings "+format)
 		check(guest.tanks[0].score==host.tanks[0].score and guest.ground==host.ground,"identical results and terrain")
@@ -129,12 +181,13 @@ func run():
 	host.mg.link.socket.close()
 	await wait_for(func():return host.mg.link.retry>0,"signaling interrupted")
 	guest.send({t="chat",text="Still connected"})
-	await wait_for(func():return host.chat_log.text.contains("Still connected"),"chat without signaling")
+	await wait_for(func():return host.chat_log.get_parsed_text().contains("Still connected"),"chat without signaling")
 	await wait_for(func():return host.network_status=="Invites online" and host.room.code==invite,"same invite restored")
 	for g in [host,guest]:g.send({t="vote",on=true})
 	await wait_for(func():return guest.screen=="shop" and host.screen=="shop","new campaign")
 	var previous=guest.my_id
-	guest.mg.leave()
+	guest.widgets.dealer.exit_button.pressed.emit()
+	guest.widgets.dealer.overlay.get_child(0).get_node("Confirm").pressed.emit()
 	await wait_for(func():return not guest.mg and not authority.members.has(previous),"deliberate leave releases seat")
 	check(not authority.reservations.has(previous) and authority.tanks[1].type=="ai","AI keeps abandoned tank")
 	join(guest)
@@ -156,14 +209,17 @@ func full_room():
 	host.send({t="settings",settings={format="simultaneous",rounds=2,teams="standard",computersBuy="off"}})
 	for i in 3:host.send({t="addBot",difficulty="medium"})
 	await wait_for(func():return clients.all(func(g):return g.room.bots.size()==2),"ten tanks")
+	check(not host.widgets.lobby.add_bot and host.widgets.lobby.voters==8,"full roster counts eight human voters")
 	for g in clients:g.send({t="vote",on=true})
 	var initial=host.mg.link.bytes_sent
 	var started=Time.get_ticks_msec()
 	for n in [1,2]:
 		await wait_for(func():return clients.all(func(g):return g.screen=="shop"),"full dealer",20)
-		for g in clients:g.trade(g.tanks[g.mine],"nuke",true)
+		for g in clients:
+			g.widgets.dealer.rows.nuke.button.pressed.emit()
+			g.widgets.dealer.buy.pressed.emit()
 		await wait_for(func():return clients.all(func(g):return g.tanks[g.mine].bag.get("nuke",0)>0),"all purchases")
-		for g in clients:g.send({t="shopDone"})
+		for g in clients:g.widgets.dealer.ready_button.pressed.emit()
 		await wait_for(func():return clients.all(func(g):return g.screen=="battle" and g.number==n),"all in battle")
 		var stop=Time.get_ticks_msec()+65000
 		while authority.stage=="battle" and Time.get_ticks_msec()<stop:
@@ -173,7 +229,7 @@ func full_room():
 					tank.a=90
 					tank.p=1
 					tank.weapon="nuke" if tank.bag.get("nuke",0)>0 else "baby"
-					g.fire(tank)
+					g.widgets.hud.fire.pressed.emit()
 			await create_timer(.1).timeout
 		await wait_for(func():return clients.all(func(g):return g.screen=="score"),"all scores")
 		check(clients.all(func(g):return g.ground==host.ground and g.tanks.map(func(t):return t.score)==host.tanks.map(func(t):return t.score)),"all terrain and scores")
@@ -186,7 +242,8 @@ func full_room():
 func fantasy():
 	guest.send({t="vote",on=true})
 	await wait_for(func():return host.room.members[1].vote,"guest ready before era change")
-	host.widgets.era.item_selected.emit(1)
+	host.widgets.lobby.era_button.pressed.emit()
+	host.widgets.lobby.overlay.get_child(0).get_node("Fantasy").pressed.emit()
 	await wait_for(func():return guest.room.settings.era=="Fantasy" and not guest.ready_vote,"host switches era and clears votes")
 	await capture("mg-fantasy-lobby")
 	host.send({t="settings",settings={rounds=2,format="sequential",startingCash=0,arms=2,terrain="flat",windMode="none",order="round-robin"}})
@@ -212,12 +269,13 @@ func fantasy():
 	authority.damage(authority.tanks[1],100,authority.tanks[0])
 	await wait_for(func():return guest.screen=="shop" and host.screen=="shop","second round merchant",14)
 	var before=host.tanks[0].money
+	check(host.widgets.dealer.sell.disabled and host.widgets.dealer.owned.text=="0","free casts excluded from sale")
 	host.send({t="sell",id="fork"})
 	host.send({t="buy",id="meteor"})
-	host.send({t="buy",id="fork"})
+	host.widgets.dealer.buy.pressed.emit()
 	await wait_for(func():return guest.paid(guest.tanks[0],"fork")==1,"only legal purchases accepted")
 	check(guest.tanks[0].money==before-600,"no cash from free stock")
-	for g in [host,guest]:g.send({t="shopDone"})
+	for g in [host,guest]:g.widgets.dealer.ready_button.pressed.emit()
 	await wait_for(func():return guest.screen=="battle" and host.screen=="battle" and guest.number==2,"round two")
 	check(guest.tanks[0].bag.fork==3 and guest.tanks[0].bag.frost==1 and guest.fields.is_empty(),"paid stock plus one refill")
 	authority.damage(authority.tanks[0],100,authority.tanks[1])
@@ -229,9 +287,10 @@ func fantasy():
 		await wait_for(func():return guest.room.settings.format==format,"fantasy "+format)
 		for g in [host,guest]:g.send({t="vote",on=true})
 		await wait_for(func():return guest.screen=="shop" and host.screen=="shop","fantasy equipment")
-		host.trade(host.tanks[0],"battery",true)
+		host.widgets.dealer.rows.battery.button.pressed.emit()
+		host.widgets.dealer.buy.pressed.emit()
 		await wait_for(func():return guest.tanks[0].bag.get("battery")==10,"life crystals")
-		for g in [host,guest]:g.send({t="shopDone"})
+		for g in [host,guest]:g.widgets.dealer.ready_button.pressed.emit()
 		await wait_for(func():return guest.screen=="battle" and host.screen=="battle","fight "+format)
 		host.send({t="fire",w="mirror",a=50,p=300})
 		guest.send({t="fire",w="wall",a=60,p=210})

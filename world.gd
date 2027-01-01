@@ -325,9 +325,12 @@ func drive(t,d,preview=false):
 func direction(a):
 	return Vector2.RIGHT.rotated(-deg_to_rad(a))
 
+func muzzle(t,dir):
+	return Vector2(t.x,t.y-13)+dir*23
+
 func shot(t,a,power):
 	var v=direction(a)
-	return {src=t,pos=Vector2(t.x,t.y-13)+v*23,v=v*power*.9,id=t.weapon,age=0.0,wall=wall,hang=false,contact=false,rolling=false,dig=0,child=false,hops=0,trail=[],guide="",straight=false,goal=null,bank=false,depth=-1.0}
+	return {src=t,pos=muzzle(t,v),v=v*power*.9,id=t.weapon,age=0.0,wall=wall,hang=false,contact=false,rolling=false,dig=0,child=false,hops=0,trail=[],guide="",straight=false,goal=null,bank=false,depth=-1.0}
 
 func launch(t):
 	if t.bag.get(t.weapon,0)<=0:t.weapon=era.basic
