@@ -1,6 +1,5 @@
 extends "res://display.gd"
 var ui=Control.new()
-var rebind=-1
 var leaders=[]
 var remote # null until a server supplies a board, which can itself be empty.
 var board_index=0
@@ -48,13 +47,12 @@ func write_save(path,v):
 
 func change(s):
 	screen=s
-	demo.visible=s in DEMO_SCREENS and s not in ["setup","settings","boards"]
+	demo.visible=s in DEMO_SCREENS and s not in ["setup","settings","boards","keys"]
 	demo.dimmed=s!="menu"
 	update_music()
 	held.clear()
 	pressed_hold=Vector2.ZERO
 	widgets={}
-	rebind=-1
 	for n in ui.get_children():
 		ui.remove_child(n)
 		n.queue_free()
@@ -245,20 +243,10 @@ func settings_menu():
 
 func key_menu():
 	change("keys")
-	var p=panel(ui,210,75,1116,714)
-	heading(p,"Simultaneous controls",36,26)
-	var list=players.filter(func(t):return t.type=="human")
-	var names=["Left","Right","Power +","Power −","Spell" if era.unit=="siege" else "Weapon","Cast" if era.unit=="siege" else "Fire"]
-	for j in 6:label(p,names[j],240+139*j,75,132,28,17,GOLD)
-	for i in list.size():
-		label(p,list[i].name,36,110+i*49,198,38)
-		for j in 6:
-			var index=i*6+j
-			button(p,OS.get_keycode_string(keys[index]),240+j*139,110+i*49,130,38,func():
-				rebind=index
-				widgets.hint.text="Press a key to assign it. Existing bindings will swap.")
-	widgets.hint=label(p,"Select a binding to change it.",36,630,700,45)
-	button(p,"DONE",800,624,270,54,custom_game,"fire")
+	var view=preload("res://assign_keys.gd").new()
+	ui.add_child(view)
+	widgets.bindings=view
+	view.build(self)
 
 func save_game():
 	write_save(SAVE,[rules,tanks,number,shopper,market,demand,keys])

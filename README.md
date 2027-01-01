@@ -80,7 +80,7 @@ Select **Guidance** to choose how your next compatible shot will travel, then ch
 
 Online matches continue while menus are open. Equipment closes when your turn ends. Press Esc to close a panel or leave drive mode.
 
-For simultaneous play on one keyboard, select **Assign keys** during setup to give each human player separate controls.
+For shared-keyboard play, set **Firing mode** to **Simultaneous** in Custom Game and select **Assign keys**. Choose a control in a human player's row and press its new key. If another control uses that key, the two swap. Press Esc to cancel a change or select **Done** to return to setup.
 
 ## Round results
 

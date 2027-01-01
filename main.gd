@@ -80,12 +80,8 @@ func _input(e):
 			held.erase(k)
 			return
 		if e.echo:return
-		if rebind>=0:
-			if k!=KEY_ESCAPE:
-				var idx=keys.find(k)
-				if idx>=0:keys[idx]=keys[rebind]
-				keys[rebind]=k
-			key_menu()
+		if screen=="keys":
+			if widgets.bindings.shortcut(k):get_viewport().set_input_as_handled()
 			return
 		if screen=="boards":
 			if widgets.boards.shortcut(k):get_viewport().set_input_as_handled()
@@ -109,7 +105,6 @@ func _input(e):
 			elif screen=="room":
 				widgets.lobby.cancel()
 				get_viewport().set_input_as_handled()
-			elif screen=="keys":custom_game()
 			elif screen=="online" and widgets.has("multiplayer_menu"):
 				widgets.multiplayer_menu.cancel()
 				get_viewport().set_input_as_handled()
@@ -797,6 +792,58 @@ func verify_leaderboards():
 	print("Leaderboards, top ten, source navigation, help and server states ",ok)
 	return ok
 
+func verify_assign_keys():
+	var saved=[players,rules,keys]
+	players=[]
+	for i in 10:add_player()
+	keys=keys.duplicate()
+	rules=default_rules()
+	rules.format="simultaneous"
+	rules.startingCash=0
+	players[2].type="human"
+	custom_game()
+	widgets.setup.assign.pressed.emit()
+	var view=widgets.bindings
+	var ok=screen=="keys" and view.buttons.size()==12 and view.target(6).begins_with(players[2].name)
+	var first=keys[5]
+	var second=keys[11]
+	view.buttons[5].pressed.emit()
+	press(KEY_ESCAPE)
+	ok=ok and not view.overlay and keys==saved[2]
+	view.buttons[5].pressed.emit()
+	press(second)
+	ok=ok and keys[11]==first and keys[5]==second and view.captions[11].text==view.key_name(first)
+	view.buttons[6].pressed.emit()
+	press(KEY_F9)
+	view.get_node("Done").pressed.emit()
+	ok=ok and screen=="setup" and keys[6]==KEY_F9
+	widgets.setup.start.pressed.emit()
+	var angle=tanks[2].a
+	press(KEY_F9)
+	input_step()
+	press(KEY_F9,false)
+	ok=ok and screen=="battle" and tanks[2].a>angle
+	rules.era="Fantasy"
+	for t in players:t.type="human"
+	custom_game()
+	widgets.setup.assign.pressed.emit()
+	view=widgets.bindings
+	ok=ok and view.buttons.size()==60 and view.target(59).ends_with("Cast")
+	view.buttons[59].pressed.emit()
+	press(KEY_ENTER)
+	ok=ok and keys[59]==KEY_ENTER and not view.overlay
+	press(KEY_ESCAPE)
+	for t in players:t.type="ai"
+	key_menu()
+	ok=ok and widgets.bindings.buttons.is_empty()
+	press(KEY_ESCAPE)
+	players=saved[0]
+	rules=saved[1]
+	keys=saved[2]
+	menu()
+	print("Assign keys, swaps, cancel, mixed roster input, ten players and bots ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
@@ -804,6 +851,7 @@ func verify_all():
 	menu()
 	var title_ok=verify_title_menu()
 	var setup_ok=verify_custom_game()
+	var bindings_ok=verify_assign_keys()
 	var settings_ok=verify_settings()
 	var multiplayer_ok=verify_multiplayer_menu()
 	var dealer_ok=verify_dealer()
@@ -931,4 +979,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and results_ok and boards_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if title_ok and setup_ok and bindings_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and results_ok and boards_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
