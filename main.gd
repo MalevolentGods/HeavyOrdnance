@@ -87,6 +87,9 @@ func _input(e):
 				keys[rebind]=k
 			key_menu()
 			return
+		if screen=="boards":
+			if widgets.boards.shortcut(k):get_viewport().set_input_as_handled()
+			return
 		if screen=="score":
 			if widgets.results.shortcut(k):get_viewport().set_input_as_handled()
 			return
@@ -113,7 +116,7 @@ func _input(e):
 			elif screen=="setup":
 				widgets.setup.cancel()
 				get_viewport().set_input_as_handled()
-			elif screen in ["boards","online"]:menu()
+			elif screen=="online":menu()
 			return
 		if screen!="battle":return
 		if widgets.hud.overlay:return
@@ -759,6 +762,41 @@ func verify_results():
 	print("Round results, ties, worth, ranking help and both merchants ",ok)
 	return ok
 
+func verify_leaderboards():
+	var saved=[leaders,mg_leaders,remote,board_index]
+	leaders=[]
+	for i in 11:leaders.append({name="Player "+str(i),score=12000-i,kills=10-i})
+	mg_leaders=[{name="Vega",score=1500,kills=3}]
+	remote=null
+	board_index=0
+	leaderboards()
+	var view=widgets.boards
+	var ok=view.records.find_children("Commander","Label",true,false).size()==10
+	press(KEY_DOWN)
+	ok=ok and board_index==1 and view.records.find_child("Commander",true,false).text=="Vega"
+	view.help_button.pressed.emit()
+	ok=ok and view.overlay!=null
+	press(KEY_ESCAPE)
+	ok=ok and screen=="boards" and not view.overlay
+	view.sources[2].pressed.emit()
+	view.records.get_node("Open server").pressed.emit()
+	ok=ok and screen=="online" and widgets.multiplayer_menu.overlay!=null
+	press(KEY_ESCAPE)
+	press(KEY_ESCAPE)
+	remote=[]
+	leaderboards()
+	ok=ok and board_index==2 and not widgets.boards.records.has_node("Open server")
+	press(KEY_DOWN)
+	ok=ok and board_index==0
+	press(KEY_ESCAPE)
+	leaders=saved[0]
+	mg_leaders=saved[1]
+	remote=saved[2]
+	board_index=saved[3]
+	ok=ok and screen=="menu"
+	print("Leaderboards, top ten, source navigation, help and server states ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
@@ -772,6 +810,7 @@ func verify_all():
 	var hud_ok=verify_battle_hud()
 	var equipment_ok=verify_equipment_menu()
 	var results_ok=verify_results()
+	var boards_ok=verify_leaderboards()
 	var era_ok=preload("res://era_checks.gd").run(self)
 	var order_ok=verify_turn_order()
 	seed(1488)
@@ -892,4 +931,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and results_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and results_ok and boards_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

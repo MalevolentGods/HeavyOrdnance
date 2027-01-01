@@ -2,7 +2,7 @@ extends "res://display.gd"
 var ui=Control.new()
 var rebind=-1
 var leaders=[]
-var remote=[]
+var remote # null until a server supplies a board, which can itself be empty.
 var board_index=0
 var mg_leaders=[]
 var mg_code=""
@@ -48,7 +48,7 @@ func write_save(path,v):
 
 func change(s):
 	screen=s
-	demo.visible=s in DEMO_SCREENS and s not in ["setup","settings"]
+	demo.visible=s in DEMO_SCREENS and s not in ["setup","settings","boards"]
 	demo.dimmed=s!="menu"
 	update_music()
 	held.clear()
@@ -225,20 +225,10 @@ func custom_game():
 
 func leaderboards():
 	change("boards")
-	var p=panel(ui,528,131,480,602,"101018fa",20)
-	title(p,"LEADERBOARDS",0,18,480,62)
-	button(p,"BACK",42,516,396,56,menu)
-	var board=[leaders,mg_leaders,remote][board_index]
-	var row_height=30
-	var b=panel(p,42,121,396,375,"0b0b12ee")
-	for idx in 3:
-		var tab=button(b,["Local","MG Connect","Custom Server"][idx],[18,100,228][idx],14,[76,122,150][idx],39,func():board_index=idx;leaderboards(),"gold" if board_index==idx else "")
-		tab.add_theme_font_size_override("font_size",16)
-	if board.is_empty():label(b,["No local records yet.","Complete an MG Connect match to rank.","Connect to a custom server for scores."][board_index],18,68,360,36,16,MUTED,false,true)
-	for j in min(10,board.size()):
-		var e=board[j]
-		label(b,"%02d    %s"%[j+1,e.name],18,65+j*row_height,198,row_height,17)
-		label(b,"%d pts    %d K"%[e.score,e.kills],222,65+j*row_height,156,row_height,17,GOLD).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var view=preload("res://leaderboards.gd").new()
+	ui.add_child(view)
+	widgets.boards=view
+	view.build(self)
 
 func leave_settings():
 	if room.size():room_menu()
@@ -479,6 +469,8 @@ func connect_game():
 		peer=null
 	else:
 		server_board=WebSocketPeer.new()
+		# Read the single reply before polling the server’s immediate close frame.
+		server_board.max_queued_packets=1
 		server_board.connect_to_url(address)
 	online_menu()
 
@@ -515,11 +507,18 @@ func poll_net():
 	if server_board:
 		server_board.poll()
 		if server_board.get_ready_state()==WebSocketPeer.STATE_OPEN and not server_board.has_meta("asked"):
+			remote=null
 			server_board.send_text(JSON.stringify({t="leaderboard"}))
 			server_board.set_meta("asked",true)
 		while server_board.get_available_packet_count():
 			var result=JSON.parse_string(server_board.get_packet().get_string_from_utf8())
-			if result is Dictionary and result.get("entries") is Array:remote=result.entries
+			if result is Dictionary and result.get("entries") is Array:
+				remote=[]
+				for entry in result.entries:
+					if not entry is Dictionary or not entry.get("name") is String:continue
+					if typeof(entry.get("score")) not in [TYPE_INT,TYPE_FLOAT] or typeof(entry.get("kills")) not in [TYPE_INT,TYPE_FLOAT]:continue
+					remote.append(entry)
+					if remote.size()==10:break
 		if server_board.get_ready_state()==WebSocketPeer.STATE_CLOSED:server_board=null
 	peer.poll()
 	if peer.get_ready_state()==WebSocketPeer.STATE_CLOSED:

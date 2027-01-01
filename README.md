@@ -88,6 +88,12 @@ The flag shows who survived the round. The highlighted rows show who leads the c
 
 In local play, choose **Arms Dealer** or **Arcane Merchant** to prepare for the next round. After the last round, **Play Again** starts a new campaign with the same roster. Online games advance automatically between rounds. MG Connect players can return to the lobby after the campaign.
 
+## Leaderboards
+
+Select **Local**, **MG Connect** or **Custom Server** to see the top ten scores. Use ↑ and ↓ to switch boards. **How scores work** explains ties. Esc closes the explanation or returns to the main menu.
+
+Local and MG Connect records are saved separately on this device. The Custom Server board shows the rankings received when you connected during this session.
+
 ## Online play
 
 **MG Connect** supports private games for up to eight people including the host and spectators. The host can fill out the battlefield with bots up to ten combatants. The host chooses the era in the lobby. Changing it clears all votes. All participants, including spectators, need the updated multiplayer protocol in both eras.
