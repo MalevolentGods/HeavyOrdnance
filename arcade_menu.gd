@@ -1,7 +1,8 @@
 extends Control
 
-# The setup menus share the 1280 × 720 FigCraft grid and 2× icon atlas.
+# The arcade screens share the 1280 × 720 FigCraft grid and 2× icon atlas.
 const ART=preload("res://scenery/custom_actions.png")
+const EQUIPMENT_ART=preload("res://scenery/equipment_actions.png")
 const INK="fff9ec"
 const GOLD="ffbf41"
 const MUTED="bcbacb"
@@ -70,6 +71,34 @@ func sprite(parent,region,x,y,tint="ffffff",atlas=ART):
 	image.modulate=Color(tint)
 	image.mouse_filter=MOUSE_FILTER_IGNORE
 	return image
+
+func fit(l,s,px):
+	if l.text==s:return
+	l.text=s
+	var font=l.get_theme_font("font")
+	while px>12 and font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px*2).x>l.size.x:px-=1
+	l.add_theme_font_size_override("font_size",px*2)
+	l.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+
+func meter(parent,x,y,w,h,color):
+	var p=panel(parent,x,y,w,h,color,CLEAR,2)
+	p.get_theme_stylebox("panel").set_border_width_all(0)
+	p.mouse_filter=MOUSE_FILTER_IGNORE
+	return p
+
+func right(parent,caption,x,y,w,h,px,color):
+	var l=text(parent,caption,x,y,w,h,px,color)
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	return l
+
+func toggle_button(parent,caption,x,y,fn):
+	var b=action(parent,caption,x,y,106,48,fn)
+	sprite(b,Rect2(1060,728,106,48),0,0,"ffffff",EQUIPMENT_ART)
+	return b
+
+func set_toggle(b,enabled):
+	b.get_child(0).texture.region.position.x=2120 if enabled else 2340
+	b.modulate.a=.55 if b.disabled else 1.
 
 func icon(parent,kind,x,y,tint=MUTED):
 	return sprite(parent,Rect2(ICONS.find(kind)*40,98,40,38),x-8,y-8,tint)
@@ -153,7 +182,7 @@ func popup(b,x,y,w,h,dim=true):
 
 # Keep tab and arrow navigation inside the open menu.
 func focus_choices(p,selected,stride,horizontal=false):
-	var items=p.get_children().filter(func(n):return n is Button or n is LineEdit)
+	var items=p.get_children().filter(func(n):return (n is Button or n is LineEdit) and n.focus_mode!=FOCUS_NONE)
 	for i in items.size():
 		var b=items[i]
 		b.focus_previous=b.get_path_to(items[i-1])

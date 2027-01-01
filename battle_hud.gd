@@ -76,14 +76,6 @@ func strong(parent,s,x,y,w,h,px,color=INK,center=false):
 	l.add_theme_font_override("font",bold)
 	return l
 
-func fit(l,s,px):
-	if l.text==s:return
-	l.text=s
-	var font=l.get_theme_font("font")
-	while px>12 and font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px*2).x>l.size.x:px-=1
-	l.add_theme_font_size_override("font_size",px*2)
-	l.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-
 func symbol(parent,kind,x,y,tint=GOLD):
 	var i=SYMBOLS.find(kind)
 	return sprite(parent,Rect2(54*i,0,54,46),x-6,y-6,tint,SHEET)
@@ -106,12 +98,6 @@ func tool(parent,caption,x,y,w,h,fn,tip="",fill=CLEAR,edge=CLEAR):
 	b.focus_mode=FOCUS_NONE
 	b.tooltip_text=tip
 	return b
-
-func meter(parent,x,y,w,h,color):
-	var p=panel(parent,x,y,w,h,color,CLEAR,2)
-	p.get_theme_stylebox("panel").set_border_width_all(0)
-	p.mouse_filter=MOUSE_FILTER_IGNORE
-	return p
 
 func build_commander():
 	commander=card(22,20,322,116)
@@ -654,9 +640,7 @@ func open_equipment():
 	equipment.shield=text(p,"",170,226,299,42,18,BLUE)
 	equipment.shield.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	text(p,game.gear.parachute.name,28,280,280,44,18)
-	var toggle=action(p,"Toggle",320,280,151,44,func():game.equip(current(),"parachute",not current().chute_on),PLATE,RIM)
-	equipment.toggle=text(toggle,"",19,0,94,44,17,GOLD)
-	icon(toggle,"down",113,14)
+	equipment.toggle=toggle_button(p,"Toggle",364,278,func():game.equip(current(),"parachute",not current().chute_on))
 	option(p,"All equipment",356,214,func():game.equipment(current()))
 	option(p,"Done",356,214,close_popup,true).position.x=258
 	refresh_equipment(current())
@@ -672,7 +656,8 @@ func refresh_equipment(t):
 	equipment.repair.get_parent().disabled=t.health>=100 or not t.bag.get("battery",0)
 	var kind=game.gear[t.kind].name if t.kind and game.gear.has(t.kind) else "Active"
 	fit(equipment.shield,kind+" · %d def"%t.shield if t.shield else "Inactive",18)
-	equipment.toggle.text="On" if t.chute_on else "Off"
+	equipment.toggle.disabled=not t.bag.get("parachute",0)
+	set_toggle(equipment.toggle,t.chute_on and not equipment.toggle.disabled)
 
 func open_standings():
 	var step=min(57,int(525/game.tanks.size()))

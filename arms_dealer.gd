@@ -80,18 +80,6 @@ func heading(parent,caption,x,y):
 	var i=HEADINGS.find(caption)
 	sprite(parent,Rect2(260*(i%4),48*int(i/4),260,48),x-4,y-2,"ffffff",SHEET)
 
-func right(parent,caption,x,y,w,h,px,color):
-	var l=text(parent,caption,x,y,w,h,px,color)
-	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	return l
-
-func fit(l,caption,px):
-	l.text=caption
-	var font=l.get_theme_font("font")
-	while px>12 and font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,px*2).x>l.size.x:px-=1
-	l.add_theme_font_size_override("font_size",px*2)
-	l.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-
 func build_header():
 	var x=630 if fantasy else 535
 	panel(self,x,34,1040-x,77,"151325ed","635467",9)

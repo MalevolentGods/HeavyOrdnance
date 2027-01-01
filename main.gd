@@ -87,11 +87,13 @@ func _input(e):
 				keys[rebind]=k
 			key_menu()
 			return
+		if screen=="equipment":
+			if widgets.equipment.shortcut(k):get_viewport().set_input_as_handled()
+			return
 		if k==KEY_ESCAPE:
 			if screen=="battle":
 				widgets.hud.cancel()
 				get_viewport().set_input_as_handled()
-			elif screen=="equipment":battle()
 			elif widgets.has("dealer"):
 				widgets.dealer.cancel()
 				get_viewport().set_input_as_handled()
@@ -660,6 +662,65 @@ func verify_battle_hud():
 	print("Battle HUD, terrain clearance, inventory, repair, driving and simultaneous controls ",ok)
 	return ok
 
+func verify_equipment_menu():
+	var prior_rules=rules
+	rules=default_rules()
+	rules.order="round-robin"
+	rules.startingCash=0
+	var roster=players.slice(0,2,true)
+	roster[0].type="human"
+	var ok=true
+	for era_name in ["Modern","Fantasy"]:
+		rules.era=era_name
+		begin(roster)
+		var t=tanks[0]
+		var hud=widgets.hud
+		hud.draft="Keep this draft"
+		t.health=84
+		t.bag.merge({battery=2,parachute=1,force=1,ballistic=2,trigger=1},true)
+		hud.open_equipment()
+		hud.overlay.find_child("All equipment",true,false).pressed.emit()
+		var view=widgets.equipment
+		ok=ok and screen=="equipment" and not hud.visible and view.fantasy==(era_name=="Fantasy")
+		view.fields.shield.button.pressed.emit()
+		view.overlay.get_child(0).get_node("force").pressed.emit()
+		press(KEY_ESCAPE)
+		ok=ok and not view.overlay and t.shield==0 and t.bag.force==1
+		view.open_shields()
+		view.overlay.get_child(0).get_node("force").pressed.emit()
+		view.confirm.pressed.emit()
+		ok=ok and t.shield==gear.force.strength and t.bag.force==0
+		view.fields.guidance.button.pressed.emit()
+		view.overlay.get_child(0).get_node("ballistic").pressed.emit()
+		ok=ok and t.guide=="ballistic" and view.labels.target.text=="Target required"
+		view.fields.target.button.pressed.emit()
+		view.overlay.get_child(0).get_node("Target1").pressed.emit()
+		view.fields.trigger.button.pressed.emit()
+		view.fields.parachute.button.pressed.emit()
+		ok=ok and t.target==1 and t.contact and not t.chute_on and not view.fields.threshold.button.visible
+		view.fields.parachute.button.pressed.emit()
+		t.threshold=99
+		for i in 2:view.fields.threshold.button.get_node("More").pressed.emit()
+		for i in 10:view.fields.energy.button.get_node("More").pressed.emit()
+		ok=ok and t.threshold==100 and t.energy==9
+		press(KEY_R)
+		ok=ok and t.health==94 and view.labels.repair.text.contains("+6 HP")
+		view.fields.battery.pressed.emit()
+		press(KEY_R)
+		ok=ok and t.health==100 and t.bag.battery==0 and view.fields.battery.disabled and not view.fields.energy.button.visible
+		press(KEY_ESCAPE)
+		ok=ok and screen=="battle" and widgets.hud==hud and hud.visible and hud.labels.stock.text=="0" and hud.draft=="Keep this draft"
+	rules.format="simultaneous"
+	begin(roster)
+	equipment(tanks[0])
+	var fields=widgets.equipment.fields
+	ok=ok and not fields.shield.button.visible and not fields.guidance.button.visible and not fields.trigger.button.visible
+	press(KEY_ESCAPE)
+	rules=prior_rules
+	menu()
+	print("Equipment confirmation, targeting, repairs, limits, both eras and return to battle ",ok)
+	return ok
+
 func verify_all():
 	muted=true
 	seed(1488)
@@ -671,6 +732,7 @@ func verify_all():
 	var multiplayer_ok=verify_multiplayer_menu()
 	var dealer_ok=verify_dealer()
 	var hud_ok=verify_battle_hud()
+	var equipment_ok=verify_equipment_menu()
 	var era_ok=preload("res://era_checks.gd").run(self)
 	var order_ok=verify_turn_order()
 	seed(1488)
@@ -791,4 +853,4 @@ func verify_all():
 	print("Snapshot ",screen," surface ",ground[0])
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
-	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)
+	get_tree().quit(0 if title_ok and setup_ok and settings_ok and multiplayer_ok and dealer_ok and hud_ok and equipment_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

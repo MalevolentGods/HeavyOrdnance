@@ -239,7 +239,7 @@ func draw_tank(t):
 	if not t.fall:draw_line(at-Vector2(21,0),at+Vector2(21,0),Color("00000088"),5)
 	if era.unit=="siege":draw_siege(t,at,c)
 	else:model("tank",at,16,-deg_to_rad(t.a),c)
-	if t.voice>0 and screen!="battle":word(t.speech,t.x,t.y-75,18,GOLD,true)
+	if t.voice>0 and screen not in ["battle","equipment"]:word(t.speech,t.x,t.y-75,18,GOLD,true)
 	if not t.alive:return
 	if t.shield:
 		draw_circle(pos(t),27,Color("6bbcff33"))
@@ -247,7 +247,7 @@ func draw_tank(t):
 	if t.chute:
 		draw_arc(at+Vector2(0,-50),28,PI,TAU,30,c,6,true)
 		for d in [-1,1]:draw_line(at+Vector2(d*28,-50),pos(t),Color.WHITE)
-	if screen=="battle":return
+	if screen in ["battle","equipment"]:return
 	if era.unit=="siege":
 		var width=body.get_string_size(t.name,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+14
 		bar(t.x-width/2,t.y-67,width,20,"180e29cc")
@@ -290,6 +290,7 @@ func _draw():
 		for i in 12:draw_circle(b.pos,r*(1-i/13.),Color(Color(b.color).lerp(Color("fffac3"),i/11.),(1-f)*.56))
 	for a in particles:draw_circle(a[0],2.4,Color("ffd583",min(1,a[2]*2)))
 	if flash>0:draw_rect(Rect2(0,0,1536,864),Color(1,.75,.3,flash))
+	if screen=="equipment":return
 	if screen!="battle":
 		bar(0,0,1536,864,"03040bbb")
 		return

@@ -128,22 +128,6 @@ func field(parent,value,x,y,w,fn,limit=16):
 	e.text_submitted.connect(func(_s):e.release_focus())
 	return e
 
-func options(parent,list,selected,x,y,w,fn):
-	var o=put(parent,OptionButton.new(),x,y,w,39)
-	o.fit_to_longest_item=false
-	for item in list:o.add_item(str(item) if str(item).begins_with("AI · ") else str(item).capitalize())
-	o.select(max(0,list.find(selected)))
-	o.focus_mode=Control.FOCUS_NONE
-	o.add_theme_stylebox_override("normal",box("22222c",7))
-	if screen in ["shop","equipment"]:
-		o.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-		o.add_theme_stylebox_override("hover",box("30303e",7,"bb8827"))
-		o.add_theme_stylebox_override("pressed",box("322714",7,"bb8827"))
-	font(o,17)
-	font(o.get_popup(),18)
-	if fn.is_valid():o.item_selected.connect(func(i):fn.call(list[i]))
-	return o
-
 func scroll(parent,x,y,w,h,total):
 	var area=put(parent,ScrollContainer.new(),x,y,w,h)
 	area.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -348,78 +332,27 @@ func wait_for_shoppers():
 		chat_controls()
 		button(ui,"LEAVE",1230,766,252,60,confirm_leave)
 
-func equipment_field(parent,caption,y,choices,current,fn):
-	label(parent,caption,18,y,360,24,16,MUTED)
-	return options(parent,choices,current,18,y+25,360,fn)
-
-func equipment_gear(parent,t,group,current):
-	var ids=[""]
-	var names=["None"]
-	for id in gear:
-		if gear[id].family!=group:continue
-		var count=int(t.bag.get(id,0))
-		if count<=0 and (id!=current or group!="Shields"):continue
-		ids.append(id)
-		var stock=" ×%d"%count
-		if group=="Shields" and id==current:
-			stock="  ·  Active  ·  %d spare"%count
-		names.append(gear[id].name+stock)
-	var selector=equipment_field(parent,group.to_upper(),48,names,names[max(0,ids.find(current))],func(v):
-		equip(t,"shield" if group=="Shields" else "guidance",ids[names.find(v)])
-		if group=="Shields" and not online:equipment(t))
-	selector.disabled=ids.size()==1
-
+# Preserve the HUD (including the chat draft) while local play is paused.
 func equipment(t):
-	change("equipment")
-	var width=882
-	var height=678
-	var p=panel(ui,(1536-width)/2,(864-height)/2,width,height,"101018fa",20)
-	p.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	title(p,"EQUIPMENT",0,18,width)
-	var player=label(p,t.name.to_upper(),36,108,width-72,32,24,Color(t.color).lightened(.26),true)
-	player.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	var batteries=t.bag.get("battery",0)
-	player.size.x=390
-	var stock="1 battery" if batteries==1 else "%d batteries"%batteries
-	if era.unit=="siege":stock="%d crystals"%batteries
-	var stats=label(p,"%d HP    ·    %d defense    ·    %s"%[t.health,t.shield,stock],432,108,414,32,18,WHITE)
-	stats.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	var defense=panel(p,36,150,396,294,"0b0b12ee",12)
-	label(defense,"DEFENSE",18,12,360,30,23,GOLD,true)
-	var simultaneous=rules.format=="simultaneous"
-	if simultaneous:
-		label(defense,"SHIELDS",18,48,360,24,16,MUTED)
-		label(defense,"Set with %s before battle"%gear.autodefense.name,18,73,360,39,17)
-	else:
-		equipment_gear(defense,t,"Shields",t.kind)
-	equipment_field(defense,"%s  ×%d"%[gear.parachute.name.to_upper(),t.bag.get("parachute",0)],130,["Off","On"],"On" if t.chute_on else "Off",func(v):equip(t,"parachute",v=="On"))
-	equipment_field(defense,"FALL DAMAGE THRESHOLD",212,range(101),t.threshold,func(v):equip(t,"threshold",v))
-	var aim=panel(p,450,150,396,294,"0b0b12ee",12)
-	label(aim,"TARGETING",18,12,360,30,23,GOLD,true)
-	equipment_gear(aim,t,"Guidance",t.guide)
-	var others=live().filter(func(u):return u!=t)
-	var targets=["None"]+others.map(func(u):return u.name)
-	var target_ids=[null]+others.map(func(u):return u.id)
-	label(aim,"TARGET",18,130,360,24,16,MUTED)
-	var target=options(aim,targets,"None",18,155,360,Callable())
-	target.select(max(0,target_ids.find(t.target)))
-	target.item_selected.connect(func(i):equip(t,"target",target_ids[i]))
-	if not simultaneous and t.bag.get("trigger",0):
-		equipment_field(aim,"%s  ×%d"%[gear.trigger.name.to_upper(),t.bag.trigger],212,["Off","On"],"On" if t.contact else "Off",func(v):equip(t,"trigger",v=="On"))
-	else:
-		label(aim,gear.trigger.name.to_upper(),18,212,360,24,16,MUTED)
-		label(aim,"Unavailable in simultaneous battles" if simultaneous else "None in inventory",18,237,360,39,17,MUTED)
-	var power=panel(p,36,462,810,102,"0b0b12ee",12)
-	equipment_field(power,"SUN LANCE CRYSTALS" if era.unit=="siege" else "ENERGY CELLS",18,range(10),t.energy,func(v):equip(t,"energy",v))
-	label(power,"REPAIR  ·  1 CRYSTAL" if era.unit=="siege" else "REPAIR  ·  1 BATTERY",432,18,360,24,16,MUTED)
-	var repair_text="Repair  +%d HP"%min(10,100-t.health)
-	if t.health>=100:repair_text="Full health"
-	elif not batteries:repair_text="No crystals" if era.unit=="siege" else "No batteries"
-	var repair=button(power,repair_text,432,43,360,39,func():
-		equip(t,"battery",true)
-		equipment(t),"buy")
-	repair.disabled=t.health>=100 or not batteries
-	button(p,"DONE",(width-300)/2,height-90,300,60,battle,"fire")
+	if screen!="battle" or not controllable(t):return
+	if widgets.hud.overlay:widgets.hud.close_popup()
+	widgets.hud.hide()
+	screen="equipment"
+	held.clear()
+	pressed_hold=Vector2.ZERO
+	var view=preload("res://equipment_menu.gd").new()
+	widgets.equipment=view
+	ui.add_child(view)
+	view.build(self,t)
+
+func close_equipment():
+	var view=widgets.equipment
+	widgets.erase("equipment")
+	ui.remove_child(view)
+	view.queue_free()
+	screen="battle"
+	widgets.hud.show()
+	widgets.hud.refresh()
 
 func score_menu():
 	change("score")
@@ -540,6 +473,7 @@ func drive_mode():
 
 func update_hud():
 	if screen=="battle" and tanks.size():widgets.hud.refresh()
+	elif screen=="equipment" and online:widgets.equipment.update_timer()
 
 var server_board
 var lobby_name="Open battle"
@@ -809,6 +743,10 @@ func snapshot(m):
 	for ev in m.ev:
 		if ev.type in ["fire","hit","explode","split","turn"]:sound.emit(ev.type,ev.get("r",1))
 	if phase in ["aim","flight","settle"] and (fresh or not previous in ["aim","flight","settle"]):battle()
+	elif screen=="equipment":
+		var view=widgets.equipment
+		if not controllable(view.player) or view.player.serial!=view.serial:close_equipment()
+		else:view.refresh()
 
 func mg_launch():
 	var endpoint=OS.get_environment("MG_CONNECT_URL")

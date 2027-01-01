@@ -74,7 +74,11 @@ The **Arcane Merchant** sells extra casts and equipment from eight schools. **Ad
 
 Select the weapon or spell name to see your loadout. **Equipment** lets you repair or toggle fall protection. Choose **All equipment** for shields, targeting and other settings. **Standings** shows each commander’s health and score. The firing controls move up when they would cover a tank on low ground.
 
-Online matches continue while menus are open. Press Esc to close a panel or leave drive mode.
+In **All equipment**, choose a shield and confirm to replace the current one. Each replacement uses one spare. Set **Deploy at** to the minimum fall damage that should trigger your parachute or Featherfall. Hold a minus or plus button to change the threshold faster. Repairs and energy shots draw from the same supply of batteries or Life Crystals.
+
+Select **Guidance** to choose how your next compatible shot will travel, then choose **Target** if needed. In simultaneous play, configure shields at the shop using Auto Defense or Ward Ritual. Guidance and contact triggers are unavailable in that mode.
+
+Online matches continue while menus are open. Equipment closes when your turn ends. Press Esc to close a panel or leave drive mode.
 
 For simultaneous play on one keyboard, select **Assign keys** during setup to give each human player separate controls.
 

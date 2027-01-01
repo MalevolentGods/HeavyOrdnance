@@ -127,12 +127,23 @@ func run():
 			store.defense_panel.get_node("More").pressed.emit()
 			await wait_for(func():return store.defense_panel.get_node("Threshold").text=="6","remote defense setting")
 			store.cancel()
+		for id in ["battery","parachute"]:
+			host.widgets.dealer.rows[id].button.pressed.emit()
+			host.widgets.dealer.buy.pressed.emit()
+			await wait_for(func():return host.tanks[0].bag.get(id,0)>0,"buy "+id)
 		for g in [host,guest]:g.widgets.dealer.ready_button.pressed.emit()
 		await wait_for(func():return guest.screen=="battle" and host.screen=="battle" and guest.deadline>0,"battle and timers")
 		var hud=host.widgets.hud
 		check(hud.timer.visible and hud.dock.visible and hud.simultaneous==(format=="simultaneous"),"HUD controls and timer "+format)
-		host.equip(host.tanks[0],"energy",4)
-		await wait_for(func():return guest.tanks[0].energy==4,"equipment")
+		hud.open_equipment()
+		hud.overlay.find_child("All equipment",true,false).pressed.emit()
+		var equipment=host.widgets.equipment
+		check(equipment.labels.time.visible and equipment.labels.online.visible,"equipment deadline")
+		for i in 3:equipment.fields.energy.button.get_node("More").pressed.emit()
+		equipment.fields.threshold.button.get_node("More").pressed.emit()
+		await wait_for(func():return guest.tanks[0].energy==4 and guest.tanks[0].threshold==6 and equipment.fields.energy.label.text=="4","replicated equipment")
+		host.press(KEY_ESCAPE)
+		check(host.screen=="battle" and hud==host.widgets.hud,"resume online HUD")
 		if format=="sequential":
 			# The preceding lobby message is subject to the same chat rate limit.
 			await wait_for(func():return Time.get_ticks_msec()-authority.chat_time.get(int(guest.my_id),-500)>=400,"battle chat ready")
@@ -292,9 +303,12 @@ func fantasy():
 		await wait_for(func():return guest.tanks[0].bag.get("battery")==10,"life crystals")
 		for g in [host,guest]:g.widgets.dealer.ready_button.pressed.emit()
 		await wait_for(func():return guest.screen=="battle" and host.screen=="battle","fight "+format)
+		host.equipment(host.tanks[host.mine])
+		check(host.widgets.equipment.labels.units.text=="Crystals","fantasy equipment")
 		host.send({t="fire",w="mirror",a=50,p=300})
 		guest.send({t="fire",w="wall",a=60,p=210})
 		await wait_for(func():return guest.tanks[0].mirror and host.tanks[1].bag.wall==0 and authority.shots.is_empty(),"simultaneous wards and terrain")
+		check(host.screen=="battle" and not host.widgets.has("equipment"),"turn change dismisses equipment")
 		authority.damage(authority.tanks[1],100,authority.tanks[0])
 		await wait_for(func():return guest.screen=="score" and host.screen=="score" and guest.room.stage=="lobby","fantasy standings "+format)
 		check(host.ground==guest.ground and host.tanks[0].score==guest.tanks[0].score,"fantasy terrain and score match")
