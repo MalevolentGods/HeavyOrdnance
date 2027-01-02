@@ -3,6 +3,7 @@ extends Control
 # The arcade screens share the 1280 × 720 FigCraft grid and 2× icon atlas.
 const ART=preload("res://scenery/custom_actions.png")
 const EQUIPMENT_ART=preload("res://scenery/equipment_actions.png")
+const EXIT_ART=preload("res://scenery/waiting_actions.png")
 const INK="fff9ec"
 const GOLD="ffbf41"
 const MUTED="bcbacb"
@@ -215,6 +216,38 @@ func cancel():
 
 func leave():
 	game.menu()
+
+func match_exit_caption():
+	if game.mg and game.mg.authority:return "End session"
+	return "Stop watching" if game.mine<0 else "Leave match"
+
+func confirm_match_exit(b,from_battle=false):
+	var caption=match_exit_caption()
+	var message="AI will take over. You can only return as a spectator." if game.mg else "You’ll disconnect from this match."
+	var title_x=0
+	if game.mg and game.mg.authority:
+		message="This will end the match and disconnect everyone."
+		title_x=236
+	elif game.mine<0:
+		message="You’ll leave spectator mode. The match will continue."
+		title_x=586
+	var p=popup(b,364,237,552,246)
+	sprite(p,Rect2(696,6,36,34),24,24,"ffffff",EXIT_ART)
+	sprite(p,Rect2(title_x,50,210,44),72,19,"ffffff",EXIT_ART)
+	if from_battle:
+		var close=action(p,"Close",484,14,47,48,close_popup)
+		icon(close,"close",17,18)
+	line(p,28,75,496)
+	fit(text(p,"",28,87,496,50,18),message,18)
+	var back=action(p,"Cancel",28,162,226,56,close_popup,"ffbd4109","8f6936")
+	text(back,"Cancel",0,0,226,56,20,GOLD,true)
+	var confirm=action(p,"Confirm",270,162,254,56,func():
+		if not from_battle:close_popup()
+		game.leave_room(),"ff907b")
+	confirm.add_theme_stylebox_override("hover",style("ffac99",GOLD))
+	confirm.add_theme_stylebox_override("pressed",style("ea806d",GOLD))
+	text(confirm,caption,0,0,254,56,20,"171627",true)
+	focus_choices(p,1 if from_battle else 0,1)
 
 func chat_fields(p,x,y,w,h,input_y):
 	var log_view=game.put(p,RichTextLabel.new(),x,y,w*2,h*2)

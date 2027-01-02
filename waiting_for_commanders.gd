@@ -98,28 +98,4 @@ func shortcut(key):
 	return false
 
 func leave():
-	var caption="Leave match"
-	var message="AI will take over. You can return only as a spectator." if game.mg else "You’ll disconnect from this match."
-	var title_x=0
-	if host:
-		caption="End session"
-		message="Everyone will be disconnected."
-		title_x=236
-	elif watching:
-		caption="Stop watching"
-		message="You’ll leave spectator mode and exit this match."
-		title_x=586
-	var p=popup(exit_button,364,237,552,246)
-	sprite(p,Rect2(696,6,36,34),24,24,"ffffff",SHEET)
-	sprite(p,Rect2(title_x,50,210,44),72,19,"ffffff",SHEET)
-	line(p,28,77,496)
-	text(p,message,28,87,496,50,18)
-	var back=action(p,"Cancel",28,162,226,56,close_popup,"ffbd4109","8f6936")
-	text(back,"Cancel",0,0,226,56,20,GOLD,true)
-	var confirm=action(p,"Confirm",270,162,254,56,func():
-		close_popup()
-		game.leave_room(),"ff907b")
-	confirm.add_theme_stylebox_override("hover",style("ffac99",GOLD))
-	confirm.add_theme_stylebox_override("pressed",style("ea806d",GOLD))
-	text(confirm,caption,0,0,254,56,20,"171627",true)
-	focus_choices(p,0,1)
+	confirm_match_exit(exit_button)

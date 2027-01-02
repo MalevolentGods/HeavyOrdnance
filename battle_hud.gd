@@ -538,6 +538,12 @@ func dialog(kind,title,symbol_name,w,h):
 	return p
 
 func close_popup():
+	if popup_kind=="leave":
+		# Keep battle input blocked until MG Connect finishes disconnecting.
+		if game.mg and game.mg.closing:return
+		super.close_popup()
+		open_pause()
+		return
 	if popup_kind=="chat":
 		draft=game.chat_line.text
 		game.chat_line=null
@@ -567,10 +573,16 @@ func open_pause():
 	text(p,summary,28,84,434,40,17,MUTED)
 	option(p,"Controls",139,434,open_controls)
 	var leave="Main menu"
-	if game.online:leave="End session" if game.mg and game.mg.authority else "Leave match"
+	if game.online:leave=match_exit_caption() if game.mg else "Leave match"
 	option(p,leave,205,434,game.menu)
 	option(p,"Resume",271,434,close_popup,true)
 	focus_choices(p,3,1)
+
+func confirm_leave():
+	if popup_kind=="leave":return
+	if overlay:close_popup()
+	popup_kind="leave"
+	confirm_match_exit(null,true)
 
 func open_controls():
 	if overlay:close_popup()

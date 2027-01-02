@@ -6,7 +6,6 @@ var board_index=0
 var mg_leaders=[]
 var mg_code=""
 var mg_grant=""
-var mg_confirm
 const MG_BOARD="user://mg_leaders.save"
 const MG_REJOIN="user://mg_rejoin.save"
 const Session=preload("res://mg_session.gd")
@@ -159,7 +158,7 @@ func quick_play():
 
 func menu():
 	if mg:
-		confirm_leave()
+		if widgets.has("hud"):widgets.hud.confirm_leave()
 		return
 	if online and local_rules.size():rules=local_rules
 	if not custom_setup.is_empty():
@@ -684,27 +683,12 @@ func return_lobby():
 	if room.size():room_menu()
 
 func mg_end(reason):
-	if is_instance_valid(mg_confirm):mg_confirm.queue_free()
 	if mg:mg.close()
 	mg=null
 	room={}
 	return_lobby()
 	network_status=reason
 	mg_menu()
-
-func confirm_leave():
-	if not mg or is_instance_valid(mg_confirm):return
-	var host=mg.authority!=null
-	mg_confirm=ConfirmationDialog.new()
-	mg_confirm.title="End session?" if host else "Leave room?"
-	mg_confirm.dialog_text="Everyone will be disconnected." if host else ("AI will finish the match. You can only return as a spectator." if online and mine>=0 and screen!="score" else "Your place will be released.")
-	mg_confirm.ok_button_text="End session" if host else "Leave"
-	add_child(mg_confirm)
-	mg_confirm.confirmed.connect(func():
-		mg_confirm.queue_free()
-		if mg:leave_room())
-	mg_confirm.canceled.connect(mg_confirm.queue_free)
-	mg_confirm.popup_centered()
 
 func leave_room():
 	if not mg:

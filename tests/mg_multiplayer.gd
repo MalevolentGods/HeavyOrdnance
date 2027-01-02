@@ -59,6 +59,46 @@ func join(g):
 	view.set_invite(host.room.code)
 	view.join_button.pressed.emit()
 
+func open_exit(g,caption):
+	var hud=g.widgets.hud
+	g.press(KEY_ESCAPE)
+	hud.overlay.get_child(0).get_node(caption).pressed.emit()
+	var p=hud.overlay.get_child(0)
+	check(hud.popup_kind=="leave" and p.get_node("Confirm").get_child(0).text==caption,caption+" confirmation")
+	if g.visible:check(p.get_node("Cancel").has_focus(),"Cancel has initial focus")
+	return p
+
+# Run with TEST_EXIT=1 to end the first match through the pause menu.
+func exit_match():
+	var watcher=client("Watcher")
+	join(watcher)
+	await wait_for(func():return watcher.screen=="battle" and watcher.mine==-1,"watch match")
+	for entry in [[guest,"Leave match","leave"],[host,"End session","end"],[watcher,"Stop watching","spectator"]]:
+		var g=entry[0]
+		for c in clients:c.visible=c==g
+		var hud=g.widgets.hud
+		var p=open_exit(g,entry[1])
+		await capture("mg-exit-"+entry[2])
+		g.press(KEY_SPACE)
+		check(g.shots.is_empty() and hud.popup_kind=="leave","confirmation blocks firing")
+		for button in ["Cancel","Close","Escape"]:
+			if button=="Escape":g.press(KEY_ESCAPE)
+			else:p.get_node(button).pressed.emit()
+			check(hud.popup_kind=="pause" and not g.mg.closing,button+" returns to menu")
+			hud.overlay.get_child(0).get_node("Resume").pressed.emit()
+			check(not hud.overlay,"resume after cancel")
+			if button!="Escape":p=open_exit(g,entry[1])
+	var previous=guest.my_id
+	open_exit(guest,"Leave match").get_node("Confirm").pressed.emit()
+	await wait_for(func():return not guest.mg and not authority.members.has(previous),"commander leaves")
+	check(not authority.reservations.has(previous) and authority.tanks[1].type=="ai","confirmed exit transfers control to AI")
+	check(guest.screen=="online" and not guest.widgets.multiplayer_menu.rejoining,"no ticket after deliberate exit")
+	open_exit(watcher,"Stop watching")
+	open_exit(host,"End session").get_node("Confirm").pressed.emit()
+	await wait_for(func():return not host.mg and not watcher.mg,"end session closes all clients")
+	check(host.screen=="online" and watcher.screen=="online","session end clears spectator dialog")
+	quit(1 if errors else 0)
+
 func run():
 	host=client("Atlas")
 	host.mg_menu()
@@ -147,6 +187,9 @@ func run():
 			check(not waiting.overlay and host.chat_line.text=="Watch out","cancel keeps draft")
 		guest.widgets.dealer.ready_button.pressed.emit()
 		await wait_for(func():return guest.screen=="battle" and host.screen=="battle" and guest.deadline>0,"battle and timers")
+		if OS.has_environment("TEST_EXIT"):
+			await exit_match()
+			return
 		var hud=host.widgets.hud
 		if format=="sequential":check(hud.draft=="Watch out","waiting draft carried into battle")
 		check(hud.timer.visible and hud.dock.visible and hud.simultaneous==(format=="simultaneous"),"HUD controls and timer "+format)
@@ -184,7 +227,7 @@ func run():
 			check(guest.widgets.multiplayer_menu.rejoining,"saved invite offers rejoin")
 			join(guest)
 			await wait_for(func():return guest.screen=="battle" and guest.mine==1 and authority.tanks[1].type=="human","reclaim")
-			watcher.mg.leave()
+			open_exit(watcher,"Stop watching").get_node("Confirm").pressed.emit()
 			await wait_for(func():return authority.members.size()==2 and not watcher.mg,"spectator leaving")
 		var stop=Time.get_ticks_msec()+35000
 		while authority.stage!="lobby" and Time.get_ticks_msec()<stop:
