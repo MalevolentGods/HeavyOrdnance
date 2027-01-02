@@ -80,8 +80,9 @@ func _input(e):
 			held.erase(k)
 			return
 		if e.echo:return
-		if widgets.has("waiting"):
-			if widgets.waiting.shortcut(k):get_viewport().set_input_as_handled()
+		if screen=="room" or widgets.has("waiting"):
+			var chat_view=widgets.lobby if screen=="room" else widgets.waiting
+			if chat_view.room_chat_shortcut(k):get_viewport().set_input_as_handled()
 			return
 		if screen=="keys":
 			if widgets.bindings.shortcut(k):get_viewport().set_input_as_handled()
@@ -104,9 +105,6 @@ func _input(e):
 				get_viewport().set_input_as_handled()
 			elif screen=="settings":
 				widgets.settings.cancel()
-				get_viewport().set_input_as_handled()
-			elif screen=="room":
-				widgets.lobby.cancel()
 				get_viewport().set_input_as_handled()
 			elif screen=="online" and widgets.has("multiplayer_menu"):
 				widgets.multiplayer_menu.cancel()
@@ -415,6 +413,9 @@ func verify_custom_game():
 	custom_game()
 	var setup=widgets.setup
 	var ok=setup.rounds.text=="5" and not setup.assign.visible
+	setup.show_controls()
+	ok=ok and setup.overlay!=null
+	press(KEY_ESCAPE)
 	setup.rounds.text="9999"
 	setup.commit_rounds()
 	ok=ok and rules.rounds==1000
@@ -440,8 +441,10 @@ func verify_custom_game():
 	setup.rows.get_child(1).get_node("Team").pressed.emit()
 	setup.overlay.get_child(0).get_node("B").pressed.emit()
 	ok=ok and not setup.warning.visible and not setup.start.disabled
-	setup.show_controls()
+	setup.get_node("Controls").pressed.emit()
+	ok=ok and screen=="keys" and widgets.bindings.fantasy
 	press(KEY_ESCAPE)
+	setup=widgets.setup
 	ok=ok and screen=="setup" and not setup.overlay
 	players[0].type="human"
 	players[0].name="  "
@@ -505,6 +508,9 @@ func verify_settings():
 	ok=ok and lobby.vote.disabled and lobby.empty_chat.visible
 	mg.authority.admit("guest","Guest","")
 	chat_line.text="Draft"
+	press(KEY_T)
+	ok=ok and chat_line.has_focus() and not lobby.room_chat_shortcut(KEY_T)
+	press(KEY_ESCAPE)
 	lobby.add_bot.pressed.emit()
 	lobby.overlay.get_child(0).get_node("Medium").pressed.emit()
 	mg.poll()
@@ -517,6 +523,8 @@ func verify_settings():
 	mg.poll()
 	ok=ok and not ready_vote and lobby.fantasy
 	lobby.leave()
+	press(KEY_T)
+	ok=ok and not chat_line.has_focus() and lobby.overlay.get_child(0).get_node("Cancel").has_focus()
 	press(KEY_ESCAPE)
 	ok=ok and not lobby.overlay and screen=="room"
 	send({t="settings",settings={era="Modern"}})
@@ -692,6 +700,11 @@ func verify_battle_hud():
 	begin(roster)
 	hud=widgets.hud
 	ok=ok and hud.rows.size()==2 and not hud.kit_key.visible
+	hud.open_pause()
+	hud.overlay.get_child(0).get_node("Controls").pressed.emit()
+	press(KEY_ESCAPE)
+	ok=ok and hud.popup_kind=="pause"
+	press(KEY_ESCAPE)
 	hud.open_controls()
 	press(KEY_ESCAPE)
 	ok=ok and not hud.overlay
@@ -1025,6 +1038,16 @@ func verify_all():
 	var frame={t="snap",phase="aim",round=1,theme=1,wind=0,turn=0,wall="open",betrayal=false,marketPrices={},deadlines={},turnEnds=null,tanks=states,proj=[],blasts=[],ev=[],terrain={runs=[{start=0,heights=[3200],holes=[]}]}}
 	receive(JSON.parse_string(JSON.stringify(frame)))
 	print("Snapshot ",screen," surface ",ground[0])
+	var battle_view=widgets.hud
+	press(KEY_ESCAPE)
+	battle_view.overlay.get_child(0).get_node("Leave match").pressed.emit()
+	var prompt=battle_view.overlay.get_child(0)
+	var exit_ok=battle_view.popup_kind=="leave" and prompt.get_node("Cancel").has_focus()
+	prompt.get_node("Close").pressed.emit()
+	exit_ok=exit_ok and battle_view.popup_kind=="pause" and online
+	press(KEY_ESCAPE)
+	checks=checks and exit_ok and not battle_view.overlay
+	print("Custom server exit confirmation and resume ",exit_ok)
 	# Let the audio mixer release stopped streams before the single-frame suite exits.
 	await get_tree().create_timer(0.15).timeout
 	get_tree().quit(0 if title_ok and setup_ok and bindings_ok and settings_ok and multiplayer_ok and browser_ok and dealer_ok and hud_ok and equipment_ok and results_ok and boards_ok and era_ok and order_ok and connect_ok and music_ok and checks and resolved==33 and purchased==47 and losses>0 and screen=="battle" and ground[0]==400 else 1)

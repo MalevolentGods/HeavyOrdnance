@@ -228,23 +228,17 @@ func finish_player_choice():
 	rows.get_child(row_index).get_node(NodePath(field)).grab_focus()
 
 func show_controls():
-	var p=popup(get_node("Controls"),345,157,590,405)
-	heading(p,"Controls",26,19)
-	line(p,26,67,538)
-	var close=action(p,"Close",522,12,48,48,close_popup)
-	icon(close,"close",18,16,INK)
-	var magic=rules.era=="Fantasy"
-	var keys=["←   →","↑   ↓","Shift","F","Q   E","R","Space","Drag"]
-	var actions=["Aim","Power","Fine aim","Move","Spell" if magic else "Weapon","Crystal" if magic else "Battery","Cast" if magic else "Fire","Aim"]
-	for i in keys.size():
-		var x=27+270*(i%2)
-		var y=92+int(i/2)*59
-		panel(p,x,y,88,40,"29293d",EDGE)
-		text(p,keys[i],x,y,88,40,18,GOLD,true)
-		text(p,actions[i],x+104,y,150,40,17)
-	line(p,26,330,538)
-	text(p,"For simultaneous play, choose Assign keys in Players.",26,348,535,33,16,MUTED)
-	focus_choices(p,0,1)
+	if rules.format=="simultaneous":
+		game.key_menu()
+		return
+	var entries=standard_controls(rules.era=="Fantasy",false,false)
+	var h=115+41*entries.size()
+	var p=popup(get_node("Controls"),406,(720-h)/2,468,h)
+	heading(p,"Controls",28,19)
+	line(p,28,75,412)
+	var close=action(p,"Close",400,14,47,48,close_popup)
+	icon(close,"close",17,18)
+	show_control_rows(p,entries)
 
 func launch():
 	if start.disabled or overlay:return

@@ -381,8 +381,7 @@ func dialog_actions(p,y,label,fn,danger=false):
 	var half=(p.size.x-72)/2
 	var back=action(p,"Cancel",28,y,half,52,close_popup,"ffbd4109",OUTLINE)
 	text(back,"Cancel",0,0,half,52,19,GOLD,true)
-	var accept_button=action(p,"Confirm",44+half,y,half,52,fn,RED if danger else GOLD)
-	text(accept_button,label,0,0,half,52,19,"151324",true)
+	confirm_button(p,44+half,y,half,52,fn,label,danger,19)
 
 func rename_player(button,current):
 	var p=dialog(button,"Commander name","people",466,300)

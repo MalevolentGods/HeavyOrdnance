@@ -217,6 +217,12 @@ func cancel():
 func leave():
 	game.menu()
 
+func confirm_button(parent,x,y,w,h,fn,caption,danger,px):
+	var b=action(parent,"Confirm",x,y,w,h,fn,"ff907b" if danger else GOLD)
+	b.add_theme_stylebox_override("hover",style("ffac99" if danger else "ffcf75",INK))
+	b.add_theme_stylebox_override("pressed",style("ea806d" if danger else "ed9e34",GOLD))
+	text(b,caption,0,0,w,h,px,"171627",true)
+
 func match_exit_caption():
 	if game.mg and game.mg.authority:return "End session"
 	return "Stop watching" if game.mine<0 else "Leave match"
@@ -234,20 +240,42 @@ func confirm_match_exit(b,from_battle=false):
 	var p=popup(b,364,237,552,246)
 	sprite(p,Rect2(696,6,36,34),24,24,"ffffff",EXIT_ART)
 	sprite(p,Rect2(title_x,50,210,44),72,19,"ffffff",EXIT_ART)
-	if from_battle:
-		var close=action(p,"Close",484,14,47,48,close_popup)
-		icon(close,"close",17,18)
+	var close=action(p,"Close",484,14,47,48,close_popup)
+	icon(close,"close",17,18)
 	line(p,28,75,496)
 	fit(text(p,"",28,87,496,50,18),message,18)
 	var back=action(p,"Cancel",28,162,226,56,close_popup,"ffbd4109","8f6936")
 	text(back,"Cancel",0,0,226,56,20,GOLD,true)
-	var confirm=action(p,"Confirm",270,162,254,56,func():
+	confirm_button(p,270,162,254,56,func():
+		if from_battle and not game.mg:
+			game.menu()
+			return
 		if not from_battle:close_popup()
-		game.leave_room(),"ff907b")
-	confirm.add_theme_stylebox_override("hover",style("ffac99",GOLD))
-	confirm.add_theme_stylebox_override("pressed",style("ea806d",GOLD))
-	text(confirm,caption,0,0,254,56,20,"171627",true)
-	focus_choices(p,1 if from_battle else 0,1)
+		game.leave_room(),caption,true,20)
+	focus_choices(p,1,1)
+
+func standard_controls(fantasy,simultaneous,online):
+	var entries={"Aim":"←   →","Adjust power":"↑   ↓","Fine adjustment":"Shift + arrows","Aim and power":"Drag","Change spell" if fantasy else "Change weapon":"Q   E","Cast" if fantasy else "Fire":"Space  /  Enter"}
+	if not simultaneous:entries["Drive or aim"]="F"
+	entries["Repair"]="R"
+	if online:entries["Online chat"]="T"
+	return entries
+
+func show_control_rows(p,entries):
+	var y=86
+	for s in entries:
+		text(p,s,28,y,210,41,18)
+		right(p,entries[s],243,y,196,41,18,GOLD)
+		y+=41
+	focus_choices(p,0,1)
+
+func room_chat_shortcut(key):
+	if key==KEY_ESCAPE:
+		cancel()
+		return true
+	if key!=KEY_T or overlay or get_viewport().gui_get_focus_owner() is LineEdit:return false
+	game.chat_line.grab_focus()
+	return true
 
 func chat_fields(p,x,y,w,h,input_y):
 	var log_view=game.put(p,RichTextLabel.new(),x,y,w*2,h*2)

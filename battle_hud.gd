@@ -538,7 +538,7 @@ func dialog(kind,title,symbol_name,w,h):
 	return p
 
 func close_popup():
-	if popup_kind=="leave":
+	if popup_kind in ["leave","pause_controls"]:
 		# Keep battle input blocked until MG Connect finishes disconnecting.
 		if game.mg and game.mg.closing:return
 		super.close_popup()
@@ -571,10 +571,9 @@ func open_pause():
 	var p=dialog("pause","ONLINE MATCH" if game.online else "PAUSED","flag",490,352)
 	var summary="The match continues while this menu is open." if game.online else "Round %d of %d"%[game.number,game.rules.rounds]
 	text(p,summary,28,84,434,40,17,MUTED)
-	option(p,"Controls",139,434,open_controls)
-	var leave="Main menu"
-	if game.online:leave=match_exit_caption() if game.mg else "Leave match"
-	option(p,leave,205,434,game.menu)
+	option(p,"Controls",139,434,open_controls.bind(true))
+	var leave=match_exit_caption() if game.online else "Main menu"
+	option(p,leave,205,434,confirm_leave if game.online else game.menu)
 	option(p,"Resume",271,434,close_popup,true)
 	focus_choices(p,3,1)
 
@@ -584,10 +583,11 @@ func confirm_leave():
 	popup_kind="leave"
 	confirm_match_exit(null,true)
 
-func open_controls():
+func open_controls(from_pause=false):
 	if overlay:close_popup()
+	var kind="pause_controls" if from_pause else "controls"
 	if simultaneous and not game.online:
-		var p=dialog("controls","CONTROLS","book",886,155+44*game.humans.size())
+		var p=dialog(kind,"CONTROLS","book",886,155+44*game.humans.size())
 		for j in 6:
 			var s=["Left","Right","Power +","Power −","Spell" if fantasy else "Weapon","Cast" if fantasy else "Fire"][j]
 			text(p,s,190+j*110,89,110,32,16,GOLD,true)
@@ -596,17 +596,11 @@ func open_controls():
 			fit(text(p,"",28,y,162,40,17),game.humans[i].name,17)
 			for j in 6:
 				fit(text(p,"",190+j*110,y,110,40,17,INK,true),OS.get_keycode_string(game.keys[i*6+j]),17)
+		focus_choices(p,0,1)
 		return
-	var entries={"Aim":"←   →","Adjust power":"↑   ↓","Fine adjustment":"Shift + arrows","Aim and power":"Drag","Change spell" if fantasy else "Change weapon":"Q   E","Cast" if fantasy else "Fire":"Space  /  Enter"}
-	if not simultaneous:entries["Drive or aim"]="F"
-	entries["Repair"]="R"
-	if game.online:entries["Online chat"]="T"
-	var p=dialog("controls","CONTROLS","book",468,115+41*entries.size())
-	var y=86
-	for s in entries:
-		text(p,s,28,y,210,41,18)
-		text(p,entries[s],243,y,196,41,18,GOLD).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-		y+=41
+	var entries=standard_controls(fantasy,simultaneous,game.online)
+	var p=dialog(kind,"CONTROLS","book",468,115+41*entries.size())
+	show_control_rows(p,entries)
 
 func open_weapons():
 	if not game.controllable(current()):return

@@ -225,17 +225,16 @@ func build_details():
 
 func build_footer():
 	if game.online:
-		exit_button=action(self,"Leave",58,621,138,62,leave)
+		exit_button=action(self,"Leave",58,621,207,62,leave)
 		sprite(exit_button,Rect2(506,178,40,38),-4,14,"ffffff",SHEET)
-		text(exit_button,"Leave",43,0,94,62,21)
+		text(exit_button,match_exit_caption(),41,0,166,62,20)
 	else:
 		var save=action(self,"Save campaign",58,621,216,62,func():
 			game.save_game()
 			notify("Campaign saved"))
 		sprite(save,Rect2(458,178,40,38),-4,13,"ffffff",SHEET)
 		text(save,"Save campaign",41,0,175,62,21)
-	var x=210 if game.online else 292
-	prepare=action(self,"Prepare",x,621,220,62,show_defense)
+	prepare=action(self,"Prepare",292,621,220,62,show_defense)
 	line(prepare,0,17,1,28)
 	icon(prepare,"sliders",25,19,GOLD)
 	text(prepare,game.gear.autodefense.name,65,0,155,62,20)
@@ -360,15 +359,4 @@ func refresh_defense():
 	p.get_node("Threshold").text=str(int(player.threshold))
 
 func leave():
-	if not game.online:return
-	var host=game.mg!=null and game.mg.authority!=null
-	var caption="End session" if host else "Leave match"
-	var p=dialog(exit_button,caption,480,239,512)
-	text(p,"Everyone will be disconnected." if host else "You’ll disconnect from this match.",28,89,426,44,19)
-	var back=action(p,"Cancel",28,160,180,52,close_popup,"ffbd4109","8f6936")
-	text(back,"Cancel",0,0,180,52,19,GOLD,true)
-	var accept_button=action(p,"Confirm",222,160,229,52,func():
-		close_popup()
-		game.leave_room(),"ff907b")
-	text(accept_button,caption,0,0,229,52,19,DARK,true)
-	focus_choices(p,1,1)
+	if game.online:confirm_match_exit(exit_button)

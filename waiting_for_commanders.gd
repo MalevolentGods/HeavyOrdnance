@@ -31,7 +31,7 @@ func build(owner_game):
 	build_chat()
 	exit_button=action(self,"Leave",58,621,207,62,leave)
 	sprite(exit_button,Rect2(696,6,36,34),-1,15,"ffffff",SHEET)
-	text(exit_button,"End session" if host else "Leave match",41,0,166,62,20)
+	text(exit_button,match_exit_caption(),41,0,166,62,20)
 	sprite(self,Rect2(794,4,68,36),1149,634,"ffffff",SHEET)
 	if game.shopping_status.get("ends"):
 		sprite(self,Rect2(744,6,32,32),826,639,"ffffff",SHEET)
@@ -87,15 +87,6 @@ func _process(_delta):
 	# Only the server starts battle, even if the local clock runs ahead.
 	var seconds=maxi(0,ceili(game.shopping_status.ends/1000.0-Time.get_unix_time_from_system()))
 	countdown.text="%d:%02d"%[seconds/60,seconds%60]
-
-func shortcut(key):
-	if key==KEY_ESCAPE:
-		cancel()
-		return true
-	if key==KEY_T and not overlay and not game.chat_line.has_focus():
-		game.chat_line.grab_focus()
-		return true
-	return false
 
 func leave():
 	confirm_match_exit(exit_button)
