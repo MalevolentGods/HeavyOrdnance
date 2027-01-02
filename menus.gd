@@ -27,6 +27,7 @@ var joined=false
 var chat_line
 var chat_log
 var ready_vote=false
+var shopping_status={}
 var net_stage=""
 var net_timer=0.
 var target_screen=""
@@ -298,17 +299,13 @@ func finish_shopping():
 	else:dealer_menu()
 
 func wait_for_shoppers():
-	if widgets.has("dealer"):
-		if screen=="waiting":return
-		screen="waiting"
-		widgets.dealer.wait_for_players()
-		if mg:chat_controls()
-		return
-	change("waiting")
-	label(ui,"Waiting for commanders…",0,360,1536,80,36,GOLD,true,true)
-	if mg:
-		chat_controls()
-		button(ui,"LEAVE",1230,766,252,60,confirm_leave)
+	if not widgets.has("waiting"):
+		change("waiting")
+		var view=preload("res://waiting_for_commanders.gd").new()
+		ui.add_child(view)
+		widgets.waiting=view
+		view.build(self)
+	widgets.waiting.refresh()
 
 # Preserve the HUD (including the chat draft) while local play is paused.
 func equipment(t):
@@ -352,10 +349,12 @@ func score_menu():
 	view.build(self,final)
 
 func battle():
+	var draft=chat_line.text if widgets.has("waiting") else ""
 	change("battle")
 	var hud=preload("res://battle_hud.gd").new()
 	ui.add_child(hud)
 	widgets.hud=hud
+	hud.draft=draft
 	hud.build(self)
 	if clock<.1:
 		var banner="ROUND "+str(int(number))
@@ -435,24 +434,10 @@ func room_menu():
 	widgets.lobby=lobby
 	lobby.build(self)
 
-func chat_controls():
-	var bg=panel(ui,16,666,464,179,"070812ba")
-	chat_log=put(bg,RichTextLabel.new(),12,10,440,113)
-	chat_log.add_theme_font_override("normal_font",body)
-	chat_log.add_theme_font_size_override("normal_font_size",17)
-	chat_log.scroll_following=true
-	chat_line=field(bg,"",10,128,444,func(_v):pass,200)
-	chat_line.placeholder_text="T   ·   Type here to chat"
-	chat_line.text_submitted.connect(func(v):
-		if v.strip_edges():send({t="chat",text=v})
-		chat_line.clear())
-	refresh_chat()
-
 func refresh_chat():
 	if widgets.has("lobby"):widgets.lobby.update_chat()
 	elif widgets.has("hud"):widgets.hud.update_chat()
-	elif is_instance_valid(chat_log) and chat_log.is_inside_tree():
-		chat_log.text="\n".join(messages.map(func(m):return str(m.get("from","Room"))+"  ·  "+str(m.text)))
+	elif widgets.has("waiting"):widgets.waiting.render_chat()
 
 func poll_net():
 	if server_board:
@@ -518,6 +503,7 @@ func receive(m):
 			messages=room.chat.slice(-60)
 			if not online and screen!="settings" and (not mg or room.stage=="lobby"):room_menu()
 			else:refresh_chat()
+			if widgets.has("waiting"):widgets.waiting.refresh()
 		"chat":
 			messages.append(m)
 			if messages.size()>60:messages.pop_front()
@@ -536,12 +522,14 @@ func receive(m):
 			online=true
 			mine=-1 if m.yourTank==null else int(m.yourTank)
 			phase="shop"
+			shopping_status={}
 			begin(m.tanks)
 			change("waiting")
 		"snap":snapshot(m)
 		"shop":
 			phase="shop"
-			if mine>=0 and not m.done.has(my_id):dealer_menu()
+			shopping_status=m
+			if mine>=0 and not m.done.has(my_id) and not widgets.has("waiting"):dealer_menu()
 			else:wait_for_shoppers()
 		"roundOver","gameOver":score_menu()
 
@@ -559,6 +547,7 @@ func snapshot(m):
 			t.free_casts=st.get("freeCasts",{})
 			t.merge({money=st.money,score=st.score,bag=bag,auto_shield=st.defense,threshold=st.threshold,chute_on=st.parachuteOn},true)
 		if screen=="shop":widgets.dealer.refresh()
+		elif widgets.has("waiting"):widgets.waiting.refresh_round()
 		return
 	var fresh=m.round!=number
 	var previous=phase

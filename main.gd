@@ -80,6 +80,9 @@ func _input(e):
 			held.erase(k)
 			return
 		if e.echo:return
+		if widgets.has("waiting"):
+			if widgets.waiting.shortcut(k):get_viewport().set_input_as_handled()
+			return
 		if screen=="keys":
 			if widgets.bindings.shortcut(k):get_viewport().set_input_as_handled()
 			return
@@ -1006,6 +1009,16 @@ func verify_all():
 	var shop_ok=screen=="shop" and tanks[0].money==38000 and tanks[0].bag.get("nuke")==1 and tanks[0].bag.get("battery")==2
 	print("Opening shop inventory ",shop_ok)
 	checks=checks and shop_ok
+	room.members.append_array([{id=2,spectator=false,conn=true},{id=3,spectator=true,conn=true},{id=4,spectator=false,conn=false}])
+	var ends=Time.get_unix_time_from_system()*1000+30000
+	receive({t="shop",done=[1],ends=ends})
+	var waiting=widgets.waiting
+	var waiting_ok=waiting.status.text=="1 of 2 commanders ready" and waiting.countdown!=null and waiting.empty_chat.visible
+	chat_line.text="Draft"
+	receive({t="shop",done=[1,2],ends=ends})
+	waiting_ok=waiting_ok and widgets.waiting==waiting and waiting.status.text=="2 of 2 commanders ready" and chat_line.text=="Draft"
+	print("Custom server waiting room ",waiting_ok)
+	checks=checks and waiting_ok
 	var states=[]
 	for t in tanks:
 		states.append({id=t.id,x=150+t.id*300,y=300,h=100,sh=0,alive=true,falling=false,chute=false,score=0,money=200,kills=0,wins=0,inv={baby=-1},items={},team=0,committed=false,busy=false,serial=0,shieldType=null,energy=1,threshold=5,parachuteOn=true,guidance=null,contact=false,targetId=null,defense=null,auto=false,a=55,p=500,w="baby"})

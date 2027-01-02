@@ -372,19 +372,3 @@ func leave():
 		game.leave_room(),"ff907b")
 	text(accept_button,caption,0,0,229,52,19,DARK,true)
 	focus_choices(p,1,1)
-
-# Committing to a match is final. Keep the order visible behind the
-# waiting prompt without letting Tab or the wheel reach the catalog.
-func wait_for_players():
-	if overlay:close_popup()
-	for node in find_children("*","Control",true,false):node.focus_mode=FOCUS_NONE
-	var shade=game.put(self,ColorRect.new(),0,0,1280,720)
-	shade.color=Color("080817a8")
-	shade.mouse_force_pass_scroll_events=false
-	var p=panel(shade,401,240,478,241,"201f32","716985",10)
-	sprite(p,Rect2(602,178,40,38),24,23,"ffffff",SHEET)
-	sprite(p,Rect2(740,188,300,48),73,20,"ffffff",SHEET)
-	line(p,28,75,422)
-	text(p,"Waiting for the other commanders…",28,89,422,44,20)
-	exit_button=action(p,"Leave",28,161,422,52,leave,"29293d",EDGE)
-	text(exit_button,"Leave match",0,0,422,52,19,GOLD,true)
